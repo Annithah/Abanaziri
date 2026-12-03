@@ -10,33 +10,219 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DisplayRouteImport } from './routes/display'
+import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as GiveRouteImport } from './routes/give'
+import { Route as LegalRouteImport } from './routes/legal'
+import { Route as MinistriesRouteImport } from './routes/ministries'
+import { Route as PrayerWallRouteImport } from './routes/prayer-wall'
+import { Route as ShowcaseRouteImport } from './routes/showcase'
+import { Route as EventsIndexRouteImport } from './routes/events.index'
+import { Route as EventsIdRouteImport } from './routes/events.$id'
+import { Route as ProgrammesIndexRouteImport } from './routes/programmes.index'
+import { Route as ProgrammesSlugRouteImport } from './routes/programmes.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisplayRoute = DisplayRouteImport.update({
+  id: '/display',
+  path: '/display',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GiveRoute = GiveRouteImport.update({
+  id: '/give',
+  path: '/give',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MinistriesRoute = MinistriesRouteImport.update({
+  id: '/ministries',
+  path: '/ministries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrayerWallRoute = PrayerWallRouteImport.update({
+  id: '/prayer-wall',
+  path: '/prayer-wall',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShowcaseRoute = ShowcaseRouteImport.update({
+  id: '/showcase',
+  path: '/showcase',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIndexRoute = EventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIdRoute = EventsIdRouteImport.update({
+  id: '/events/$id',
+  path: '/events/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgrammesIndexRoute = ProgrammesIndexRouteImport.update({
+  id: '/programmes/',
+  path: '/programmes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgrammesSlugRoute = ProgrammesSlugRouteImport.update({
+  id: '/programmes/$slug',
+  path: '/programmes/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
+  '/display': typeof DisplayRoute
+  '/gallery': typeof GalleryRoute
+  '/give': typeof GiveRoute
+  '/legal': typeof LegalRoute
+  '/ministries': typeof MinistriesRoute
+  '/prayer-wall': typeof PrayerWallRoute
+  '/showcase': typeof ShowcaseRoute
+  '/events/$id': typeof EventsIdRoute
+  '/programmes/$slug': typeof ProgrammesSlugRoute
+  '/events/': typeof EventsIndexRoute
+  '/programmes/': typeof ProgrammesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
+  '/display': typeof DisplayRoute
+  '/gallery': typeof GalleryRoute
+  '/give': typeof GiveRoute
+  '/legal': typeof LegalRoute
+  '/ministries': typeof MinistriesRoute
+  '/prayer-wall': typeof PrayerWallRoute
+  '/showcase': typeof ShowcaseRoute
+  '/events/$id': typeof EventsIdRoute
+  '/programmes/$slug': typeof ProgrammesSlugRoute
+  '/events': typeof EventsIndexRoute
+  '/programmes': typeof ProgrammesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
+  '/display': typeof DisplayRoute
+  '/gallery': typeof GalleryRoute
+  '/give': typeof GiveRoute
+  '/legal': typeof LegalRoute
+  '/ministries': typeof MinistriesRoute
+  '/prayer-wall': typeof PrayerWallRoute
+  '/showcase': typeof ShowcaseRoute
+  '/events/$id': typeof EventsIdRoute
+  '/programmes/$slug': typeof ProgrammesSlugRoute
+  '/events/': typeof EventsIndexRoute
+  '/programmes/': typeof ProgrammesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/contact'
+    | '/display'
+    | '/gallery'
+    | '/give'
+    | '/legal'
+    | '/ministries'
+    | '/prayer-wall'
+    | '/showcase'
+    | '/events/$id'
+    | '/programmes/$slug'
+    | '/events/'
+    | '/programmes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/contact'
+    | '/display'
+    | '/gallery'
+    | '/give'
+    | '/legal'
+    | '/ministries'
+    | '/prayer-wall'
+    | '/showcase'
+    | '/events/$id'
+    | '/programmes/$slug'
+    | '/events'
+    | '/programmes'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/contact'
+    | '/display'
+    | '/gallery'
+    | '/give'
+    | '/legal'
+    | '/ministries'
+    | '/prayer-wall'
+    | '/showcase'
+    | '/events/$id'
+    | '/programmes/$slug'
+    | '/events/'
+    | '/programmes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRoute
+  ContactRoute: typeof ContactRoute
+  DisplayRoute: typeof DisplayRoute
+  GalleryRoute: typeof GalleryRoute
+  GiveRoute: typeof GiveRoute
+  LegalRoute: typeof LegalRoute
+  MinistriesRoute: typeof MinistriesRoute
+  PrayerWallRoute: typeof PrayerWallRoute
+  ShowcaseRoute: typeof ShowcaseRoute
+  EventsIdRoute: typeof EventsIdRoute
+  ProgrammesSlugRoute: typeof ProgrammesSlugRoute
+  EventsIndexRoute: typeof EventsIndexRoute
+  ProgrammesIndexRoute: typeof ProgrammesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +234,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/display': {
+      id: '/display'
+      path: '/display'
+      fullPath: '/display'
+      preLoaderRoute: typeof DisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/give': {
+      id: '/give'
+      path: '/give'
+      fullPath: '/give'
+      preLoaderRoute: typeof GiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ministries': {
+      id: '/ministries'
+      path: '/ministries'
+      fullPath: '/ministries'
+      preLoaderRoute: typeof MinistriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prayer-wall': {
+      id: '/prayer-wall'
+      path: '/prayer-wall'
+      fullPath: '/prayer-wall'
+      preLoaderRoute: typeof PrayerWallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/showcase': {
+      id: '/showcase'
+      path: '/showcase'
+      fullPath: '/showcase'
+      preLoaderRoute: typeof ShowcaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/': {
+      id: '/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof EventsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$id': {
+      id: '/events/$id'
+      path: '/events/$id'
+      fullPath: '/events/$id'
+      preLoaderRoute: typeof EventsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programmes/': {
+      id: '/programmes/'
+      path: '/programmes'
+      fullPath: '/programmes/'
+      preLoaderRoute: typeof ProgrammesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programmes/$slug': {
+      id: '/programmes/$slug'
+      path: '/programmes/$slug'
+      fullPath: '/programmes/$slug'
+      preLoaderRoute: typeof ProgrammesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AdminRoute: AdminRoute,
+  ContactRoute: ContactRoute,
+  DisplayRoute: DisplayRoute,
+  GalleryRoute: GalleryRoute,
+  GiveRoute: GiveRoute,
+  LegalRoute: LegalRoute,
+  MinistriesRoute: MinistriesRoute,
+  PrayerWallRoute: PrayerWallRoute,
+  ShowcaseRoute: ShowcaseRoute,
+  EventsIdRoute: EventsIdRoute,
+  ProgrammesSlugRoute: ProgrammesSlugRoute,
+  EventsIndexRoute: EventsIndexRoute,
+  ProgrammesIndexRoute: ProgrammesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
