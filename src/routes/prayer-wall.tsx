@@ -65,12 +65,12 @@ function PrayerWall() {
                 </Chip>
               ))}
             </div>
-            <label className="flex items-center gap-2">
+            <label className="flex max-w-full items-center gap-2">
               <span className="text-muted-foreground">{t("Sort by")}</span>
               <select
                 value={most ? "most" : "new"}
                 onChange={(e) => setMost(e.target.value === "most")}
-                className="bg-card border-input h-11 rounded-full border px-4"
+                className="bg-card border-input h-11 min-w-0 flex-1 rounded-full border px-4"
               >
                 <option value="new">{t("Newest")}</option>
                 <option value="most">{t("Most prayed for")}</option>
