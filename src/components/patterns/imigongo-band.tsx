@@ -21,7 +21,7 @@ interface ImigongoBandProps {
 
 /** Imigongo Cross: Rwandan heritage meeting faith. Zigzag = currentColor, second line = gold. */
 export function ImigongoBand({ className, moving = true, units = 22 }: ImigongoBandProps) {
-  const ref = useInView<HTMLDivElement>(0.2);
+  const ref = useInView<HTMLDivElement>(0.02);
   const strip = (key: string) => (
     <svg
       key={key}
