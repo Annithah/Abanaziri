@@ -24,7 +24,7 @@ export const Route = createFileRoute("/programmes/$slug")({
 function ProgrammePage() {
   const { slug } = Route.useParams();
   const { content, ready, t } = useStore();
-  const p = content.programmes.find((x) => x.slug === slug);
+  const p = content.programmes.find((x) => x.slug === slug && x.published);
   if (!p) {
     if (ready) throw notFound();
     return <div className="min-h-screen" />;

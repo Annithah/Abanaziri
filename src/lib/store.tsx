@@ -124,7 +124,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addLight,
       lang,
       setLang,
-      t: (text) => translate(lang, text),
+      t: (text) => translate(lang, text, content.translations),
       theme,
       toggleTheme,
     }),

@@ -61,8 +61,8 @@ function Lightbox({
           {p && item && (
             <figure className="flex min-h-0 flex-1 flex-col items-center px-4 pb-28 md:px-24 md:pb-8">
               <img
-                src={p.src}
-                srcSet={p.srcSet}
+                src={item.src ?? p.src}
+                srcSet={item.src ? undefined : p.srcSet}
                 sizes="90vw"
                 width={p.width}
                 height={p.height}
@@ -109,7 +109,9 @@ function Lightbox({
 export function GalleryWall({ album, setAlbum }: { album: string; setAlbum: (a: string) => void }) {
   const { content, ready, t } = useStore();
   const [open, setOpen] = useState<number | null>(null);
-  const items = content.gallery.filter((g) => !g.hidden && (album === "all" || g.album === album));
+  const items = content.gallery.filter(
+    (g) => !g.hidden && g.childConsent && (album === "all" || g.album === album),
+  );
   const columns = "columns-2 gap-3 md:columns-3 md:gap-5 lg:columns-4 3xl:columns-5";
 
   return (
@@ -166,6 +168,7 @@ export function GalleryWall({ album, setAlbum }: { album: string; setAlbum: (a: 
               >
                 <Photo
                   name={g.photo}
+                  src={g.src}
                   className="w-full"
                   imgClassName={photoZoom}
                   style={{ aspectRatio: ratio(g) }}

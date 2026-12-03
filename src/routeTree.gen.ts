@@ -20,6 +20,8 @@ import { Route as LegalRouteImport } from './routes/legal'
 import { Route as MinistriesRouteImport } from './routes/ministries'
 import { Route as PrayerWallRouteImport } from './routes/prayer-wall'
 import { Route as ShowcaseRouteImport } from './routes/showcase'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminScreenRouteImport } from './routes/admin.$screen'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as ProgrammesIndexRouteImport } from './routes/programmes.index'
@@ -80,6 +82,16 @@ const ShowcaseRoute = ShowcaseRouteImport.update({
   path: '/showcase',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminScreenRoute = AdminScreenRouteImport.update({
+  id: '/$screen',
+  path: '/$screen',
+  getParentRoute: () => AdminRoute,
+} as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
@@ -104,7 +116,7 @@ const ProgrammesSlugRoute = ProgrammesSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/display': typeof DisplayRoute
   '/gallery': typeof GalleryRoute
@@ -113,15 +125,16 @@ export interface FileRoutesByFullPath {
   '/ministries': typeof MinistriesRoute
   '/prayer-wall': typeof PrayerWallRoute
   '/showcase': typeof ShowcaseRoute
+  '/admin/$screen': typeof AdminScreenRoute
   '/events/$id': typeof EventsIdRoute
   '/programmes/$slug': typeof ProgrammesSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/programmes/': typeof ProgrammesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
   '/display': typeof DisplayRoute
   '/gallery': typeof GalleryRoute
@@ -130,8 +143,10 @@ export interface FileRoutesByTo {
   '/ministries': typeof MinistriesRoute
   '/prayer-wall': typeof PrayerWallRoute
   '/showcase': typeof ShowcaseRoute
+  '/admin/$screen': typeof AdminScreenRoute
   '/events/$id': typeof EventsIdRoute
   '/programmes/$slug': typeof ProgrammesSlugRoute
+  '/admin': typeof AdminIndexRoute
   '/events': typeof EventsIndexRoute
   '/programmes': typeof ProgrammesIndexRoute
 }
@@ -139,7 +154,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/display': typeof DisplayRoute
   '/gallery': typeof GalleryRoute
@@ -148,8 +163,10 @@ export interface FileRoutesById {
   '/ministries': typeof MinistriesRoute
   '/prayer-wall': typeof PrayerWallRoute
   '/showcase': typeof ShowcaseRoute
+  '/admin/$screen': typeof AdminScreenRoute
   '/events/$id': typeof EventsIdRoute
   '/programmes/$slug': typeof ProgrammesSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/programmes/': typeof ProgrammesIndexRoute
 }
@@ -167,15 +184,16 @@ export interface FileRouteTypes {
     | '/ministries'
     | '/prayer-wall'
     | '/showcase'
+    | '/admin/$screen'
     | '/events/$id'
     | '/programmes/$slug'
+    | '/admin/'
     | '/events/'
     | '/programmes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/admin'
     | '/contact'
     | '/display'
     | '/gallery'
@@ -184,8 +202,10 @@ export interface FileRouteTypes {
     | '/ministries'
     | '/prayer-wall'
     | '/showcase'
+    | '/admin/$screen'
     | '/events/$id'
     | '/programmes/$slug'
+    | '/admin'
     | '/events'
     | '/programmes'
   id:
@@ -201,8 +221,10 @@ export interface FileRouteTypes {
     | '/ministries'
     | '/prayer-wall'
     | '/showcase'
+    | '/admin/$screen'
     | '/events/$id'
     | '/programmes/$slug'
+    | '/admin/'
     | '/events/'
     | '/programmes/'
   fileRoutesById: FileRoutesById
@@ -210,7 +232,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ContactRoute: typeof ContactRoute
   DisplayRoute: typeof DisplayRoute
   GalleryRoute: typeof GalleryRoute
@@ -304,6 +326,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShowcaseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$screen': {
+      id: '/admin/$screen'
+      path: '/$screen'
+      fullPath: '/admin/$screen'
+      preLoaderRoute: typeof AdminScreenRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/events/': {
       id: '/events/'
       path: '/events'
@@ -335,10 +371,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminScreenRoute: typeof AdminScreenRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminScreenRoute: AdminScreenRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   ContactRoute: ContactRoute,
   DisplayRoute: DisplayRoute,
   GalleryRoute: GalleryRoute,

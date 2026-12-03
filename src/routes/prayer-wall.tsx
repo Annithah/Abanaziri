@@ -8,6 +8,7 @@ import { Btn, Card, Chip, Fact, LightsCounter, Photo, Skeleton } from "@/compone
 import { prayerCategories } from "@/content/prayers";
 import { pageHead } from "@/lib/page-head";
 import { useStore } from "@/lib/store";
+import { currentWord } from "@/lib/words";
 
 export const Route = createFileRoute("/prayer-wall")({
   head: () =>
@@ -29,7 +30,7 @@ function PrayerWall() {
         (filter === "Answered" ? p.status === "answered" : p.category === filter)),
   );
   if (most) shown.sort((a, b) => b.prayed - a.prayed);
-  const word = content.words[0];
+  const word = currentWord(content.words);
 
   return (
     <>

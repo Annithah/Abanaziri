@@ -36,6 +36,7 @@ import { scripture } from "@/content/site";
 import type { HomeSectionId, PatternKind } from "@/content/types";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { currentWord, pastWords } from "@/lib/words";
 import { ArcWaveform, clock, usePlayer, VoiceCard } from "./voices";
 
 interface SectionProps {
@@ -416,7 +417,8 @@ function sayAloud(text: string) {
 
 function WordOfWeek({ pattern }: SectionProps) {
   const { content, t } = useStore();
-  const [word, ...past] = content.words;
+  const word = currentWord(content.words);
+  const past = pastWords(content.words);
   if (!word) return null;
   return (
     <section className="bg-band section-y relative isolate overflow-hidden text-center">

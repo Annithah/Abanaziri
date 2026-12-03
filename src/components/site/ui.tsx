@@ -183,6 +183,8 @@ export function StatRow({ stats, className }: { stats: Stat[]; className?: strin
 
 interface PhotoProps {
   name: PhotoName;
+  /** An uploaded picture that replaces the named one. */
+  src?: string | undefined;
   className?: string;
   imgClassName?: string;
   sizes?: string;
@@ -196,6 +198,7 @@ interface PhotoProps {
 /** A framed, responsive, lazy image. The frame shimmers until the file arrives. */
 export function Photo({
   name,
+  src,
   className,
   imgClassName,
   sizes = "(min-width: 1024px) 560px, 92vw",
@@ -208,8 +211,8 @@ export function Photo({
   return (
     <div className={cn("bg-band relative overflow-hidden", className)} style={style}>
       <img
-        src={p.src}
-        srcSet={p.srcSet}
+        src={src ?? p.src}
+        srcSet={src ? undefined : p.srcSet}
         sizes={sizes}
         width={p.width}
         height={p.height}

@@ -122,6 +122,8 @@ export type Crop = "arch" | "pill" | "circle" | "card";
 export interface GalleryItem {
   id: string;
   photo: PhotoName;
+  /** An uploaded picture (data URL). Replaces `photo` when present. */
+  src?: string;
   caption: string;
   album: string;
   crop: Crop;
@@ -149,6 +151,7 @@ export interface Word {
   meaning: string;
   verse: string;
   reference: string;
+  /** Monday of the week it is scheduled for (YYYY-MM-DD), or "" when unscheduled. */
   week: string;
 }
 
@@ -265,4 +268,6 @@ export interface Content {
   messages: Message[];
   subscribers: Subscriber[];
   team: TeamUser[];
+  /** Kinyarwanda written in the admin, keyed by the English text. */
+  translations: Record<string, string>;
 }

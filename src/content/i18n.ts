@@ -35,7 +35,7 @@ export const rw: Record<string, string> = {
   "Executive Committee": "Komite Nshingwabikorwa",
 };
 
-export function translate(lang: Lang, text: string): string {
+export function translate(lang: Lang, text: string, edited: Record<string, string> = {}): string {
   if (lang === "en") return text;
-  return rw[text] ?? `${text} [RW TO TRANSLATE]`;
+  return (edited[text] || rw[text]) ?? `${text} [RW TO TRANSLATE]`;
 }

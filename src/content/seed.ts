@@ -30,4 +30,5 @@ export const seed: Content = {
   messages,
   subscribers,
   team,
+  translations: {},
 };
