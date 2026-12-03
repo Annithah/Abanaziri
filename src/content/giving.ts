@@ -11,6 +11,7 @@ export const giving: Giving = {
   ],
   funds: [
     "Where needed most",
+    "Education Project",
     "Teen Mothers Back to School",
     "Youth Career School",
     "Evangelism",

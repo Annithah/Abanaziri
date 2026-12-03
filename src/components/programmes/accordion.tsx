@@ -1,8 +1,8 @@
-import { Link, type LinkProps } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { ImigongoFill } from "@/components/patterns/imigongo-band";
-import { Photo } from "@/components/site/ui";
+import { Photo, type Target } from "@/components/site/ui";
 import type { PhotoName } from "@/content/images";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ interface Item {
   title: string;
   text: string;
   photo: PhotoName;
-  link: Pick<LinkProps, "to" | "params" | "hash" | "search">;
+  link: Target;
 }
 
 export function ProgrammeAccordion() {

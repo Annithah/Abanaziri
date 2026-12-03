@@ -279,7 +279,16 @@ export function btnClass(variant: BtnVariant = "primary", className?: string) {
   );
 }
 
-type Target = Pick<LinkProps, "to" | "params" | "hash" | "search">;
+/** Query values our pages understand. The target route validates them again. */
+interface Search {
+  topic?: string;
+  fund?: string;
+  frequency?: "monthly" | "once";
+}
+
+export interface Target extends Pick<LinkProps, "to" | "params" | "hash"> {
+  search?: Search;
+}
 
 interface BtnProps extends Target {
   children: ReactNode;

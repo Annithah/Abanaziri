@@ -14,7 +14,8 @@ type Look = "over-photo" | "plain" | "pill" | "centered";
 function lookFor(path: string): Look {
   if (path === "/give") return "centered";
   if (path.startsWith("/events")) return "pill";
-  if (["/", "/about", "/ministries", "/contact"].includes(path)) return "over-photo";
+  if (["/", "/about", "/ministries", "/contact", "/prayer-wall"].includes(path))
+    return "over-photo";
   if (path.startsWith("/programmes/")) return "over-photo";
   return "plain";
 }

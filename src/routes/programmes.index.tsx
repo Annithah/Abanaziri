@@ -1,9 +1,9 @@
-import { createFileRoute, Link, type LinkProps } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { ImigongoFill } from "@/components/patterns/imigongo-band";
 import { ProgrammeAccordion } from "@/components/programmes/accordion";
 import { DeepDive } from "@/components/programmes/deep-dives";
-import { cardHover, Photo, photoZoom } from "@/components/site/ui";
+import { cardHover, Photo, photoZoom, type Target } from "@/components/site/ui";
 import type { PhotoName } from "@/content/images";
 import { pageHead } from "@/lib/page-head";
 import { useStore } from "@/lib/store";
@@ -22,7 +22,7 @@ const ways: {
   title: string;
   text: string;
   photo: PhotoName;
-  link: Pick<LinkProps, "to" | "search">;
+  link: Target;
 }[] = [
   {
     title: "Volunteer as a mentor",

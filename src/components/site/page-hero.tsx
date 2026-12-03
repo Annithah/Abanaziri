@@ -50,11 +50,11 @@ export function PageHero({ photo, children, edge = "flat", className, position }
         eager
         decorative
         sizes="100vw"
-        light="#4b929c"
+        light="#6bb0b9"
         className="-z-20"
         {...(position ? { position } : {})}
       />
-      <div className="from-deep/90 via-deep/55 to-deep/35 absolute inset-0 -z-10 bg-linear-to-t" />
+      <div className="from-deep/85 via-deep/45 to-deep/35 absolute inset-0 -z-10 bg-linear-to-t" />
       {children}
     </section>
   );

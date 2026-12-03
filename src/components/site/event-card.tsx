@@ -46,6 +46,7 @@ export function EventCard({ event }: { event: MinistryEvent }) {
       <div className="relative">
         <Photo
           name={event.photo}
+          position="50% 25%"
           decorative
           className="rounded-card aspect-[1.3]"
           imgClassName={photoZoom}
