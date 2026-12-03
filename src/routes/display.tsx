@@ -22,7 +22,7 @@ function Display() {
   const event = content.events.find((e) => e.featured) ?? content.events[0];
 
   return (
-    <main className="bg-deep text-ivory relative isolate flex min-h-svh flex-col justify-between gap-[5vmin] overflow-hidden p-[5vmin]">
+    <main className="bg-deep text-ivory relative isolate flex min-h-svh flex-col justify-between gap-[3vmin] overflow-hidden p-[4.5vmin]">
       <div className="absolute inset-0 -z-10">
         <Constellation edge="right" density={1.4} />
       </div>

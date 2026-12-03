@@ -28,4 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
-- Homepage is a single long page (src/routes/index.tsx) with anchor sections; brand tokens --gold/--teal-deep in styles.css. Why: user wants one polished homepage.
+- The public site has one route per page; brand tokens are in src/styles.css. All content comes from
+  one store (src/lib/store.tsx, seeded from src/content), so edits in /admin show on the site.
+- Unknown facts stay visible as `[PLACEHOLDER]` or `[TO CONFIRM]`. Never invent dates, numbers or contacts.
