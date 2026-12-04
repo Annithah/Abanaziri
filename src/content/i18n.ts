@@ -15,6 +15,7 @@ export const rw: Record<string, string> = {
   "Prayer Wall": "Amasengesho",
   Contact: "Twandikire",
   Give: "Tanga",
+  Support: "Shyigikira",
   Menu: "Menu",
   Newsletter: "Amakuru",
   "Our story": "Amateka yacu",

@@ -109,7 +109,7 @@ function FullMenu({ children }: { children: React.ReactNode }) {
                 to="/give"
                 className="bg-gold text-deep grid h-12 place-items-center rounded-full px-7 font-medium"
               >
-                {t("Give")}
+                {t("Support")}
               </Link>
             </div>
           </div>
@@ -227,7 +227,7 @@ export function Header() {
                     : "bg-gold hover:bg-gold-soft",
                 )}
               >
-                {t("Give")}
+                {t("Support")}
               </Link>
             )}
             <FullMenu>
@@ -268,7 +268,7 @@ function TabBar() {
         <span className="bg-gold text-deep border-card absolute -top-5 grid size-14 place-items-center rounded-full border-4">
           <HeartHandshake className="size-6" aria-hidden />
         </span>
-        <span className="mt-auto pb-1.5">{t("Give")}</span>
+        <span className="mt-auto pb-1.5">{t("Support")}</span>
       </Link>
       <Link to="/events" className={tabClass}>
         <CalendarDays className="size-5.5" aria-hidden /> {t("Events")}

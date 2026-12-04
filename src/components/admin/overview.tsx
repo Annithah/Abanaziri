@@ -247,7 +247,9 @@ export function Overview() {
                 ))}
             </ul>
           </div>
-          <AustraliaMap counts={regions} />
+          <div className="ml-auto w-full max-w-[26rem]">
+            <AustraliaMap counts={regions} />
+          </div>
         </Panel>
       </div>
 
