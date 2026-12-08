@@ -10,6 +10,7 @@ export const site: SiteSettings = {
   youtube: "",
   whatsapp: "",
   loaderEnabled: true,
+  defaultTheme: "system",
 };
 
 export const home: HomeSettings = {
@@ -21,22 +22,23 @@ export const home: HomeSettings = {
   videoDesktop: "/media/hero.mp4",
   videoPhone: "/media/hero-mobile.mp4",
   poster: "/media/hero-poster.jpg",
+  posterPhone: "/media/hero-poster-mobile.jpg",
   stats: [
     { id: "members", value: null, suffix: "+", placeholder: "[000]+", label: "Members & friends" },
     { id: "programmes", value: 4, placeholder: "[00]", label: "Programmes" },
     { id: "years", value: null, placeholder: "[00]", label: "Years of ministry" },
   ],
   sections: [
-    { id: "scripture", label: "Scripture monument", visible: true },
-    { id: "who", label: "Who we are", visible: true },
-    { id: "what", label: "What we do", visible: true },
-    { id: "programmes", label: "Programmes preview", visible: true },
-    { id: "voices", label: "Testimony Voices", visible: true },
-    { id: "worship", label: "Worship stage", visible: true },
-    { id: "word", label: "Word of the Week", visible: true },
-    { id: "lights", label: "Add your light", visible: true },
-    { id: "events", label: "Upcoming events", visible: true },
-    { id: "give", label: "Give band", visible: true },
+    { id: "scripture", label: "Scripture monument", visible: true, pattern: "none" },
+    { id: "who", label: "Who we are", visible: true, pattern: "none" },
+    { id: "what", label: "What we do", visible: true, pattern: "none" },
+    { id: "programmes", label: "Programmes preview", visible: true, pattern: "imigongo" },
+    { id: "voices", label: "Testimony Voices", visible: true, pattern: "none" },
+    { id: "worship", label: "Worship stage", visible: true, pattern: "rising" },
+    { id: "word", label: "Word of the Week", visible: true, pattern: "none" },
+    { id: "lights", label: "Add your light", visible: true, pattern: "constellation" },
+    { id: "events", label: "Upcoming events", visible: true, pattern: "none" },
+    { id: "give", label: "Give band", visible: true, pattern: "rosette" },
   ],
 };
 

@@ -3,8 +3,10 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Mark } from "@/components/patterns/mark";
-import { uid, useStore } from "@/lib/store";
-import { btnClass, Field, fieldClass } from "./ui";
+import { useStore } from "@/lib/store";
+import { contactFn } from "@/server-fns/public";
+import { toast } from "sonner";
+import { btnClass, Field, fieldClass, Honeypot } from "./ui";
 
 const topics = [
   "Visit a service",
@@ -27,8 +29,9 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 export function ContactForm({ topic }: { topic: string | undefined }) {
-  const { update, addLight, t } = useStore();
+  const { t } = useStore();
   const [done, setDone] = useState(false);
+  const [honey, setHoney] = useState("");
   const options = topic && !topics.includes(topic) ? [topic, ...topics] : topics;
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -43,26 +46,13 @@ export function ContactForm({ topic }: { topic: string | undefined }) {
   });
   const { errors } = form.formState;
 
-  const submit = form.handleSubmit((v) => {
-    const name = `${v.first} ${v.last}`;
-    update("messages", (m) => [
-      {
-        id: uid(),
-        name,
-        email: v.email,
-        topic: v.topic,
-        subject: v.subject,
-        text: v.message,
-        at: "Just now",
-        status: "New",
-      },
-      ...m,
-    ]);
-    if (v.topic === "Become a member") {
-      update("applications", (a) => [{ id: uid(), name, stage: "New", daysWaiting: 0 }, ...a]);
-      addLight("member");
+  const submit = form.handleSubmit(async (v) => {
+    try {
+      await contactFn({ data: { ...v, website: honey } });
+      setDone(true);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Your message could not be sent.");
     }
-    setDone(true);
   });
 
   if (done) {
@@ -88,7 +78,8 @@ export function ContactForm({ topic }: { topic: string | undefined }) {
   );
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-5">
+    <form onSubmit={(e) => void submit(e)} noValidate className="relative grid gap-5">
+      <Honeypot value={honey} onChange={setHoney} />
       <div className="grid gap-5 sm:grid-cols-2">
         {text("first", "First name", "given-name")}
         {text("last", "Last name", "family-name")}

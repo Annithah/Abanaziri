@@ -2,7 +2,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { btnClass, Photo } from "@/components/site/ui";
-import { photoSources, type PhotoName } from "@/content/images";
+import type { PhotoName } from "@/content/images";
 import type { Stat } from "@/content/types";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -16,8 +16,6 @@ export interface FieldDef<T> {
   /** Shown on the RW tab: the Kinyarwanda version of this text. */
   translate?: boolean;
 }
-
-const photoNames = Object.keys(photoSources) as PhotoName[];
 
 export function StatsEditor({ stats, onChange }: { stats: Stat[]; onChange: (s: Stat[]) => void }) {
   return (
@@ -65,6 +63,7 @@ function FieldInput<T>({
   value: unknown;
   onChange: (value: unknown) => void;
 }) {
+  const { content } = useStore();
   const text = typeof value === "string" ? value : "";
   switch (field.type) {
     case "toggle":
@@ -130,11 +129,13 @@ function FieldInput<T>({
                 onChange={(e) => onChange(e.target.value)}
                 className={inputClass}
               >
-                {photoNames.map((n) => (
-                  <option key={n} value={n}>
-                    {photoSources[n].alt}
-                  </option>
-                ))}
+                {Object.values(content.media)
+                  .filter((m) => m.kind === "image")
+                  .map((m) => (
+                    <option key={m.slug} value={m.slug}>
+                      {m.alt || m.slug}
+                    </option>
+                  ))}
               </select>
             </Label>
           </div>

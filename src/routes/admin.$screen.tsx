@@ -18,6 +18,7 @@ import {
   Newsletter,
   Prayers,
   UsersScreen,
+  AuditScreen,
 } from "@/components/admin/screens-people";
 import {
   ConstellationScreen,
@@ -49,6 +50,7 @@ const screens: Record<ScreenKey, () => ReactNode> = {
   translations: Translations,
   settings: SettingsScreen,
   users: UsersScreen,
+  audit: AuditScreen,
 };
 
 export const Route = createFileRoute("/admin/$screen")({
@@ -60,9 +62,13 @@ export const Route = createFileRoute("/admin/$screen")({
 
 function AdminScreen() {
   const { screen } = Route.useParams();
-  const { ready } = useStore();
+  const { ready, viewer } = useStore();
   const info = adminScreens.find((s) => s.key === screen);
   if (!info) return null;
+  if (viewer && !viewer.permissions[info.area].read)
+    return (
+      <p role="alert">Your role does not include this screen. Ask the legal representative.</p>
+    );
   const Body = screens[info.key];
   if (ready) return <Body key={info.key} />;
   return (

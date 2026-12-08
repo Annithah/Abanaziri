@@ -1,3 +1,5 @@
+import type { MediaInfo } from "./types";
+
 /**
  * Photo library: real stock photos (Unsplash licence), used until the ministry supplies its own.
  * Files: public/images/<section>/<name>-1600.webp and -800.webp. See PHOTOS-TO-REPLACE.md.
@@ -654,11 +656,31 @@ export const photoSources = {
   },
 } satisfies Record<string, PhotoSource>;
 
-export type PhotoName = keyof typeof photoSources;
+export type SeedPhotoName = keyof typeof photoSources;
+/** A media library slug: a seeded photo name, or the slug of an uploaded picture. */
+export type PhotoName = string;
 
-export function photo(name: PhotoName): Photo {
-  const p: PhotoSource = photoSources[name];
-  const file = `/images/${p.section}/${name}`;
+const FALLBACK: SeedPhotoName = "hands-open-prayer";
+
+export const isSeedPhoto = (name: string): name is SeedPhotoName => name in photoSources;
+
+/** The static photo files shipped in public/images (the seed of the media library). */
+export function photo(name: PhotoName, media?: Record<string, MediaInfo>): Photo {
+  const m = media?.[name];
+  if (m && m.kind === "image") {
+    return {
+      src: m.src,
+      srcSet: m.small
+        ? `${m.small} 800w, ${m.src} ${Math.max(m.width, 801)}w`
+        : `${m.src} ${m.width}w`,
+      width: m.width,
+      height: m.height,
+      alt: m.alt,
+    };
+  }
+  const key = isSeedPhoto(name) ? name : FALLBACK;
+  const p: PhotoSource = photoSources[key];
+  const file = `/images/${p.section}/${key}`;
   // Tall photos are 1600 high, so the large file is narrower than 1600.
   return {
     src: `${file}-1600.webp`,

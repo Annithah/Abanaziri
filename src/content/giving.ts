@@ -29,6 +29,9 @@ export const giving: Giving = {
       fund: "Teen Mothers Back to School",
       frequency: "Monthly",
       at: "Today",
+      email: "",
+      status: "succeeded",
+      demo: true,
     },
     {
       id: "d2",
@@ -37,6 +40,9 @@ export const giving: Giving = {
       fund: "Where needed most",
       frequency: "Monthly",
       at: "Yesterday",
+      email: "",
+      status: "succeeded",
+      demo: true,
     },
     {
       id: "d3",
@@ -45,6 +51,9 @@ export const giving: Giving = {
       fund: "Youth Career School",
       frequency: "One time",
       at: "2 days ago",
+      email: "",
+      status: "succeeded",
+      demo: true,
     },
     {
       id: "d4",
@@ -53,6 +62,9 @@ export const giving: Giving = {
       fund: "Evangelism",
       frequency: "One time",
       at: "4 days ago",
+      email: "",
+      status: "succeeded",
+      demo: true,
     },
   ],
 };
@@ -74,17 +86,43 @@ export const members: Member[] = Array.from({ length: 25 }, (_, i) => ({
   id: `m${i + 1}`,
   name: `Demo member ${String(i + 1).padStart(2, "0")}`,
   region: regions[i % regions.length] ?? "Queensland",
+  email: "",
+  phone: "",
   joined: "[DATE]",
+  status: "active",
+  ministryRoles: [],
   paid: i < 18,
+  paidBy: i < 18 ? "manual" : "",
+  autopay: false,
+  demo: true,
 }));
 
+const demoApplication = (
+  id: string,
+  letter: string,
+  stage: Application["stage"],
+  daysWaiting: number,
+): Application => ({
+  id,
+  name: `Demo applicant ${letter}`,
+  email: `demo-applicant-${letter.toLowerCase()}@example.org`,
+  phone: "",
+  region: "Queensland",
+  letter: "[DEMO LETTER OF REQUEST]",
+  ministries: [],
+  stage,
+  daysWaiting,
+  dueBy: "",
+  receivedAt: "",
+});
+
 export const applications: Application[] = [
-  { id: "a1", name: "Demo applicant A", stage: "New", daysWaiting: 2 },
-  { id: "a2", name: "Demo applicant B", stage: "New", daysWaiting: 6 },
-  { id: "a3", name: "Demo applicant C", stage: "Committee review", daysWaiting: 21 },
-  { id: "a4", name: "Demo applicant D", stage: "Committee review", daysWaiting: 14 },
-  { id: "a5", name: "Demo applicant E", stage: "Committee review", daysWaiting: 9 },
-  { id: "a6", name: "Demo applicant F", stage: "Approved", daysWaiting: 17 },
+  demoApplication("a1", "A", "New", 2),
+  demoApplication("a2", "B", "New", 6),
+  demoApplication("a3", "C", "Committee review", 21),
+  demoApplication("a4", "D", "Committee review", 14),
+  demoApplication("a5", "E", "Committee review", 9),
+  demoApplication("a6", "F", "Approved", 17),
 ];
 
 export const messages: Message[] = [
@@ -101,5 +139,5 @@ export const messages: Message[] = [
 ];
 
 export const subscribers: Subscriber[] = [
-  { id: "s1", email: "subscriber@example.com", at: "Yesterday" },
+  { id: "s1", email: "subscriber@example.com", at: "Yesterday", confirmed: true },
 ];

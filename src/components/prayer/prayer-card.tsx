@@ -1,17 +1,38 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CrossIcon } from "@/components/patterns/mark";
 import type { Prayer } from "@/content/types";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { prayedFn } from "@/server-fns/public";
 
+const KEY = "abanaziri:prayed";
+const prayedIds = (): string[] => {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
+};
+
+/** "I prayed" counts once per visitor: the server keeps the count, the browser remembers the tap. */
 export function PrayerCard({ prayer }: { prayer: Prayer }) {
-  const { update, t } = useStore();
+  const { t } = useStore();
   const [prayed, setPrayed] = useState(false);
+  const [count, setCount] = useState(prayer.prayed);
+  useEffect(() => setPrayed(prayedIds().includes(prayer.id)), [prayer.id]);
+  useEffect(() => setCount(prayer.prayed), [prayer.prayed]);
   const toggle = () => {
-    const by = prayed ? -1 : 1;
-    setPrayed(!prayed);
-    update("prayers", (list) =>
-      list.map((p) => (p.id === prayer.id ? { ...p, prayed: p.prayed + by } : p)),
+    if (prayed) return;
+    setPrayed(true);
+    setCount((n) => n + 1);
+    try {
+      localStorage.setItem(KEY, JSON.stringify([...prayedIds(), prayer.id].slice(-500)));
+    } catch {
+      // Not remembered on this device; the server still counts it once.
+    }
+    prayedFn({ data: { id: prayer.id } }).then(
+      (r) => setCount(r.count),
+      () => setCount((n) => n - 1),
     );
   };
   const answered = prayer.status === "answered";
@@ -47,7 +68,7 @@ export function PrayerCard({ prayer }: { prayer: Prayer }) {
               prayed ? "bg-gold text-deep border-gold" : "border-border hover:border-gold",
             )}
           >
-            <span aria-hidden>🙏</span> {t("I prayed")} · {prayer.prayed}
+            <span aria-hidden>🙏</span> {t("I prayed")} · {count}
           </button>
           {prayed && (
             <CrossIcon className="text-gold pointer-events-none absolute -top-1 right-6 size-4 animate-[float-cross_1.2s_ease-out_forwards]" />

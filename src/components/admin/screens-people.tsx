@@ -1,10 +1,32 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { btnClass, Fact } from "@/components/site/ui";
 import type { ApplicationStage, Assembly, Leader, Prayer, PrayerStatus } from "@/content/types";
 import { uid, useStore } from "@/lib/store";
+import {
+  assemblyInvitationsFn,
+  auditFn,
+  inviteUserFn,
+  moveApplicationFn,
+  newsletterFn,
+  replyFn,
+  updateUserFn,
+} from "@/server-fns/admin";
 import { cn } from "@/lib/utils";
-import { downloadCsv, Empty, inputClass, Panel, rowCard, rowList, Tabs, Toggle } from "./kit";
+import {
+  downloadCsv,
+  Empty,
+  inputClass,
+  Label,
+  Panel,
+  rowCard,
+  rowList,
+  Tabs,
+  Toggle,
+  uploadFile,
+} from "./kit";
+import { ROLE_KEYS, roleName } from "./nav";
 import { RecordEditor } from "./record-editor";
 
 const byId = (x: { id: string }) => x.id;
@@ -134,16 +156,7 @@ export function Members() {
               {paid} of {members.length} have given this month (${paid * 20})
             </p>
           </div>
-          <button
-            type="button"
-            className={link}
-            onClick={() =>
-              downloadCsv("members", [
-                ["Name", "Region", "Joined", "This month"],
-                ...members.map((m) => [m.name, m.region, m.joined, m.paid ? "Paid" : "Not yet"]),
-              ])
-            }
-          >
+          <button type="button" className={link} onClick={() => void downloadCsv("members")}>
             Export CSV
           </button>
         </div>
@@ -217,22 +230,25 @@ export function Members() {
 const stages: ApplicationStage[] = ["New", "Committee review", "Approved", "Declined"];
 
 export function Applications() {
-  const { content, update } = useStore();
+  const { content, update, refresh } = useStore();
   const [over, setOver] = useState<ApplicationStage | "">("");
+  const [letter, setLetter] = useState("");
   const move = (id: string, stage: ApplicationStage) => {
     const a = content.applications.find((x) => x.id === id);
     if (!a || a.stage === stage) return;
     update("applications", (l) => l.map((x) => (x.id === id ? { ...x, stage } : x)));
-    if (stage === "Approved" && !content.members.some((m) => m.id === id)) {
-      update("members", (l) => [
-        { id, name: a.name, region: "To confirm", joined: "This month", paid: false },
-        ...l,
-      ]);
-      toast.success(`${a.name} is now a member.`);
-    } else if (a.stage === "Approved") {
-      // Undoing an approval also takes back the membership it created.
-      update("members", (l) => l.filter((m) => m.id !== id));
-    }
+    moveApplicationFn({ data: { id, stage } }).then(
+      () => {
+        if (stage === "Approved")
+          toast.success(`${a.name} is now a member. A welcome email is on its way.`);
+        else if (stage === "Declined") toast(`${a.name} has been told by email.`);
+        void refresh();
+      },
+      (err: Error) => {
+        toast.error(err.message);
+        void refresh();
+      },
+    );
   };
   return (
     <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 xl:mx-0 xl:grid xl:grid-cols-4 xl:px-0">
@@ -271,6 +287,23 @@ export function Applications() {
                     className="bg-card cursor-grab rounded-2xl p-4"
                   >
                     <p className="font-medium">{a.name}</p>
+                    <p className="text-muted-foreground text-sm">
+                      {a.email}
+                      {a.region && ` · ${a.region}`}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setLetter(letter === a.id ? "" : a.id)}
+                      aria-expanded={letter === a.id}
+                      className="text-link mt-1 min-h-11 text-sm font-medium underline underline-offset-4"
+                    >
+                      {letter === a.id ? "Hide the letter" : "Read the letter"}
+                    </button>
+                    {letter === a.id && (
+                      <p className="bg-muted mt-1 max-h-60 overflow-y-auto rounded-xl p-3 text-[.9375rem] whitespace-pre-line">
+                        {a.letter}
+                      </p>
+                    )}
                     {open && (
                       <p
                         className={cn(
@@ -343,6 +376,10 @@ export function Assemblies() {
         kind: "Ordinary",
         date: null,
         agenda: "[AGENDA]",
+        invitationsSentAt: null,
+        invitationsCount: 0,
+        minutes: "",
+        attendance: null,
       })}
       fields={[
         { key: "title", label: "Title" },
@@ -350,32 +387,146 @@ export function Assemblies() {
         { key: "date", label: "Date", type: "date" },
         { key: "agenda", label: "Agenda", type: "area" },
       ]}
-      extra={(a) => {
-        const notice = a.kind === "Emergency" ? 15 : 30;
-        const due = a.date ? new Date(new Date(a.date).getTime() - notice * 86_400_000) : null;
-        const late = due !== null && due < new Date();
-        return (
-          <Panel className="bg-band">
-            <h2 className="display-3">Invitations</h2>
-            <p className="mt-2">
-              Members must be invited {notice} days before.{" "}
-              {due
-                ? `Send them by ${due.toLocaleDateString("en-AU", { dateStyle: "full" })}.`
-                : "Choose a date and save to see the deadline."}
-              {late && " That day has passed, so choose a later date."}
-            </p>
-          </Panel>
-        );
-      }}
+      extra={(a) => <AssemblyActions assembly={a} />}
     />
   );
 }
 
+function AssemblyActions({ assembly: a }: { assembly: Assembly }) {
+  const { content, update, refresh } = useStore();
+  const [busy, setBusy] = useState(false);
+  const notice = a.kind === "Emergency" ? 15 : 30;
+  const due = a.date ? new Date(new Date(a.date).getTime() - notice * 86_400_000) : null;
+  const late = due !== null && due < new Date();
+  const set = (change: Partial<Assembly>) =>
+    update("assemblies", (l) => l.map((x) => (x.id === a.id ? { ...x, ...change } : x)));
+  const minutes = a.minutes ? content.media[a.minutes] : undefined;
+  return (
+    <>
+      <Panel className="bg-band">
+        <h2 className="display-3">Invitations</h2>
+        <p className="mt-2">
+          Members must be invited {notice} days before.{" "}
+          {due
+            ? `Send them by ${due.toLocaleDateString("en-AU", { dateStyle: "full" })}.`
+            : "Choose a date and save to see the deadline."}
+          {late && " That day has passed, so choose a later date."}
+        </p>
+        {a.invitationsSentAt && (
+          <p className="mt-2 font-medium">
+            Sent to {a.invitationsCount} members on{" "}
+            {new Date(a.invitationsSentAt).toLocaleDateString("en-AU", { dateStyle: "long" })}.
+          </p>
+        )}
+        <button
+          type="button"
+          disabled={!a.date || late || busy}
+          className={btnClass("primary", "mt-4")}
+          onClick={() => {
+            setBusy(true);
+            assemblyInvitationsFn({ data: { id: a.id } })
+              .then(
+                (r) => {
+                  toast.success(`Invitations emailed to ${r.sent} members.`);
+                  void refresh();
+                },
+                (err: Error) => toast.error(err.message),
+              )
+              .finally(() => setBusy(false));
+          }}
+        >
+          {busy
+            ? "Sending…"
+            : a.invitationsSentAt
+              ? "Send the invitations again"
+              : "Email the invitations"}
+        </button>
+      </Panel>
+      <Panel>
+        <h2 className="display-3">Minutes and attendance</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Label text="Members present">
+            <input
+              type="number"
+              min={0}
+              value={a.attendance ?? ""}
+              onChange={(e) =>
+                set({ attendance: e.target.value === "" ? null : Number(e.target.value) })
+              }
+              className={inputClass}
+            />
+          </Label>
+          <div>
+            <p className="mb-1.5 text-sm font-medium">Minutes (PDF, private)</p>
+            {minutes ? (
+              <a
+                href={minutes.src}
+                target="_blank"
+                rel="noreferrer"
+                className="text-link font-medium underline"
+              >
+                Open the minutes
+              </a>
+            ) : (
+              <p className="text-muted-foreground">Not uploaded yet.</p>
+            )}
+            <label
+              className={btnClass("outline", "has-focus-visible:outline-gold mt-2 cursor-pointer")}
+            >
+              Upload minutes
+              <input
+                type="file"
+                accept="application/pdf"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  uploadFile("minutes", file, { alt: `Minutes: ${a.title}` }).then(
+                    (info) => {
+                      update("media", (all) => ({ ...all, [info.slug]: info }));
+                      set({ minutes: info.slug });
+                      toast.success("Minutes uploaded. Only signed-in admins can open them.");
+                    },
+                    (err: Error) => toast.error(err.message),
+                  );
+                }}
+              />
+            </label>
+          </div>
+        </div>
+      </Panel>
+    </>
+  );
+}
+
 export function Messages() {
-  const { content, update } = useStore();
+  const { content, update, viewer } = useStore();
   const topics = [...new Set(content.messages.map((m) => m.topic))];
   const [topic, setTopic] = useState("All");
-  const shown = content.messages.filter((m) => topic === "All" || m.topic === topic);
+  const [replying, setReplying] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const canWrite = viewer?.permissions.messages.write ?? false;
+  const shown = content.messages.filter(
+    (m) => (topic === "All" || m.topic === topic) && m.status !== "Archived",
+  );
+  const setStatus = (id: string, status: "New" | "Replied" | "Archived") =>
+    update("messages", (l) => l.map((x) => (x.id === id ? { ...x, status } : x)));
+  const send = (id: string) => {
+    setBusy(true);
+    replyFn({ data: { id, text } })
+      .then(
+        () => {
+          setStatus(id, "Replied");
+          setReplying("");
+          setText("");
+          toast.success("Reply sent.");
+        },
+        (err: Error) => toast.error(err.message),
+      )
+      .finally(() => setBusy(false));
+  };
   return (
     <>
       <Tabs
@@ -390,33 +541,67 @@ export function Messages() {
             <Panel>
               <div className="flex flex-wrap justify-between gap-2">
                 <h2 className="display-3">{m.subject}</h2>
-                <span className="text-muted-foreground text-sm">{m.at}</span>
+                <span className="text-muted-foreground text-sm">
+                  {m.at} · {m.status}
+                </span>
               </div>
               <p className="text-muted-foreground">
-                {m.name}, {m.email}
+                {m.name}, {m.email} · {m.topic}
               </p>
               <p className="mt-4 max-w-3xl whitespace-pre-line">{m.text}</p>
-              <div className="mt-5 flex flex-wrap items-center gap-4">
-                <a
-                  href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(`Re: ${m.subject}`)}`}
-                  className={btnClass("primary")}
-                >
-                  Reply by email
-                </a>
-                <Toggle
-                  label="Replied"
-                  checked={m.status === "Replied"}
-                  onChange={(on) =>
-                    update("messages", (l) =>
-                      l.map((x) =>
-                        x.id === m.id
-                          ? { ...x, status: on ? ("Replied" as const) : ("New" as const) }
-                          : x,
-                      ),
-                    )
-                  }
-                />
-              </div>
+              {replying === m.id && (
+                <Label text={`Your reply to ${m.name}`}>
+                  <textarea
+                    rows={6}
+                    autoFocus
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    className={cn(inputClass, "mt-3")}
+                  />
+                </Label>
+              )}
+              {canWrite && (
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  {replying === m.id ? (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busy || text.trim().length < 2}
+                        onClick={() => send(m.id)}
+                        className={btnClass("primary")}
+                      >
+                        {busy ? "Sending…" : "Send reply"}
+                      </button>
+                      <button type="button" className={link} onClick={() => setReplying("")}>
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReplying(m.id);
+                        setText(`Dear ${m.name.split(" ")[0] ?? m.name},\n\n`);
+                      }}
+                      className={btnClass("primary")}
+                    >
+                      Reply by email
+                    </button>
+                  )}
+                  <Toggle
+                    label="Replied"
+                    checked={m.status === "Replied"}
+                    onChange={(on) => setStatus(m.id, on ? "Replied" : "New")}
+                  />
+                  <button
+                    type="button"
+                    className={link}
+                    onClick={() => setStatus(m.id, "Archived")}
+                  >
+                    Archive
+                  </button>
+                </div>
+              )}
             </Panel>
           </li>
         ))}
@@ -429,75 +614,297 @@ export function Messages() {
 export function Newsletter() {
   const { content, update } = useStore();
   const { subscribers } = content;
-  return (
-    <Panel>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="display-3">Subscribers: {subscribers.length}</h2>
-        <button
-          type="button"
-          className={link}
-          onClick={() =>
-            downloadCsv("subscribers", [
-              ["Email", "Joined"],
-              ...subscribers.map((s) => [s.email, s.at]),
-            ])
+  const confirmed = subscribers.filter((s) => s.confirmed);
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const send = (test: boolean) => {
+    setBusy(true);
+    newsletterFn({ data: { subject, body, test } })
+      .then(
+        (r) => {
+          toast.success(
+            test ? "A test was sent to your own address." : `Sent to ${r.sent} subscribers.`,
+          );
+          if (!test) {
+            setSubject("");
+            setBody("");
           }
-        >
-          Export CSV
-        </button>
-      </div>
-      <ul className={cn(rowList, "mt-3")}>
-        {subscribers.map((s) => (
-          <li key={s.id} className={cn(rowCard, "flex items-center justify-between gap-4 py-2")}>
-            <span className="min-w-0 truncate">{s.email}</span>
-            <span className="text-muted-foreground ml-auto text-sm">{s.at}</span>
-            <button
-              type="button"
-              aria-label={`Remove ${s.email}`}
-              className="text-destructive min-h-11 font-medium"
-              onClick={() => update("subscribers", (l) => l.filter((x) => x.id !== s.id))}
-            >
-              Remove
-            </button>
-          </li>
-        ))}
-      </ul>
-    </Panel>
+        },
+        (err: Error) => toast.error(err.message),
+      )
+      .finally(() => setBusy(false));
+  };
+  return (
+    <div className="grid items-start gap-4 xl:grid-cols-[1.3fr_1fr]">
+      <Panel>
+        <h2 className="display-3">Write a newsletter</h2>
+        <p className="text-muted-foreground mt-1">
+          Goes to the {confirmed.length} people who confirmed their address. Each email carries its
+          own unsubscribe link.
+        </p>
+        <div className="mt-4 grid gap-3">
+          <Label text="Subject">
+            <input
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              className={inputClass}
+            />
+          </Label>
+          <Label text="Message (blank line between paragraphs)">
+            <textarea
+              rows={12}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              className={inputClass}
+            />
+          </Label>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button
+            type="button"
+            disabled={busy || subject.trim().length < 3 || body.trim().length < 20}
+            onClick={() => send(true)}
+            className={btnClass("outline")}
+          >
+            Send me a test
+          </button>
+          <button
+            type="button"
+            disabled={
+              busy || subject.trim().length < 3 || body.trim().length < 20 || confirmed.length === 0
+            }
+            onClick={() => send(false)}
+            className={btnClass("primary")}
+          >
+            {busy ? "Sending…" : `Send to ${confirmed.length} subscribers`}
+          </button>
+        </div>
+      </Panel>
+      <Panel>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="display-3">Subscribers: {confirmed.length}</h2>
+          <button type="button" className={link} onClick={() => void downloadCsv("subscribers")}>
+            Export CSV
+          </button>
+        </div>
+        <ul className={cn(rowList, "mt-3")}>
+          {subscribers.map((s) => (
+            <li key={s.id} className={cn(rowCard, "flex items-center justify-between gap-4 py-2")}>
+              <span className="min-w-0 truncate">{s.email}</span>
+              <span className="text-muted-foreground ml-auto text-sm">
+                {s.confirmed ? s.at : "Waiting for confirmation"}
+              </span>
+              <button
+                type="button"
+                aria-label={`Remove ${s.email}`}
+                className="text-destructive min-h-11 font-medium"
+                onClick={() => update("subscribers", (l) => l.filter((x) => x.id !== s.id))}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
   );
 }
 
 export function UsersScreen() {
-  const { content, update } = useStore();
+  const { content, viewer, refresh } = useStore();
+  const queryClient = useQueryClient();
+  const canWrite = viewer?.permissions.users.write ?? false;
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [roles, setRoles] = useState<string[]>(["secretary"]);
+  const [busy, setBusy] = useState(false);
+  const invite = () => {
+    setBusy(true);
+    inviteUserFn({ data: { email, name, roles: roles as never } })
+      .then(
+        () => {
+          toast.success(`Invitation sent to ${email}.`);
+          setEmail("");
+          setName("");
+          void refresh();
+        },
+        (err: Error) => toast.error(err.message),
+      )
+      .finally(() => setBusy(false));
+  };
+  const change = (id: string, nextRoles: string[], disabled: boolean) =>
+    updateUserFn({ data: { userId: id, roles: nextRoles as never, disabled } }).then(
+      () => {
+        toast.success("Saved.");
+        void refresh();
+        void queryClient.invalidateQueries({ queryKey: ["session"] });
+      },
+      (err: Error) => toast.error(err.message),
+    );
+  return (
+    <div className="grid items-start gap-4 xl:grid-cols-[1.5fr_1fr]">
+      <Panel>
+        <h2 className="display-3">People with access</h2>
+        <p className="text-muted-foreground mt-1 mb-4 max-w-2xl">
+          Roles follow the constitution. Each one is enforced on the server, not only hidden here.
+        </p>
+        <ul className={rowList}>
+          {content.team.map((u) => (
+            <li key={u.id} className={cn(rowCard, "grid gap-2 py-3")}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="font-medium">
+                  {u.name} <span className="text-muted-foreground font-normal">{u.email}</span>
+                </span>
+                {canWrite && (
+                  <Toggle
+                    label="Can sign in"
+                    checked={!u.disabled}
+                    onChange={(on) => void change(u.id, u.roles, !on)}
+                  />
+                )}
+              </div>
+              <div className="flex flex-wrap gap-x-4">
+                {ROLE_KEYS.map((r) => (
+                  <label key={r} className="flex min-h-11 items-center gap-2 text-[.9375rem]">
+                    <input
+                      type="checkbox"
+                      disabled={!canWrite}
+                      checked={u.roles.includes(r)}
+                      onChange={(e) =>
+                        void change(
+                          u.id,
+                          e.target.checked ? [...u.roles, r] : u.roles.filter((x) => x !== r),
+                          u.disabled,
+                        )
+                      }
+                    />
+                    {roleName(r)}
+                  </label>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+      {canWrite && (
+        <Panel>
+          <h2 className="display-3">Invite someone</h2>
+          <p className="text-muted-foreground mt-1">
+            They receive an email with a link to choose their own password.
+          </p>
+          <div className="mt-4 grid gap-3">
+            <Label text="Name">
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className={inputClass}
+              />
+            </Label>
+            <Label text="Email">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={inputClass}
+              />
+            </Label>
+            <fieldset>
+              <legend className="mb-1 text-sm font-medium">Roles</legend>
+              {ROLE_KEYS.map((r) => (
+                <label key={r} className="flex min-h-11 items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={roles.includes(r)}
+                    onChange={(e) =>
+                      setRoles(e.target.checked ? [...roles, r] : roles.filter((x) => x !== r))
+                    }
+                  />
+                  {roleName(r)}
+                </label>
+              ))}
+            </fieldset>
+            <button
+              type="button"
+              disabled={busy || !email.includes("@") || !name.trim() || roles.length === 0}
+              onClick={invite}
+              className={btnClass("primary")}
+            >
+              {busy ? "Sending…" : "Send the invitation"}
+            </button>
+          </div>
+        </Panel>
+      )}
+    </div>
+  );
+}
+
+export function AuditScreen() {
+  const [page, setPage] = useState(0);
+  const log = useQuery({ queryKey: ["audit", page], queryFn: () => auditFn({ data: { page } }) });
   return (
     <Panel>
-      <p className="text-muted-foreground mb-4 max-w-2xl">
-        Roles follow the constitution. Real accounts and permissions arrive with the backend.{" "}
-        <Fact>[PEOPLE TO ASSIGN]</Fact>
-      </p>
-      <ul className={rowList}>
-        {content.team.map((u) => (
-          <li
-            key={u.id}
-            className={cn(
-              rowCard,
-              "grid items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[1.2fr_1fr_1.4fr]",
-            )}
-          >
-            <span className="font-medium">{u.name}</span>
-            <span className="text-muted-foreground">{u.role}</span>
-            <input
-              aria-label={`Access for ${u.role}`}
-              value={u.access}
-              onChange={(e) =>
-                update("team", (l) =>
-                  l.map((x) => (x.id === u.id ? { ...x, access: e.target.value } : x)),
-                )
-              }
-              className={inputClass}
-            />
-          </li>
-        ))}
-      </ul>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted-foreground max-w-2xl">
+          Every change, export, upload and email sent from the admin, newest first.
+        </p>
+        <button type="button" className={link} onClick={() => void downloadCsv("audit")}>
+          Export CSV
+        </button>
+      </div>
+      {log.isPending ? (
+        <p role="status">Loading…</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-left text-[.9375rem]">
+            <thead>
+              <tr className="border-border border-b">
+                <th className="py-2 pr-3 font-semibold">When</th>
+                <th className="py-2 pr-3 font-semibold">Who</th>
+                <th className="py-2 pr-3 font-semibold">Action</th>
+                <th className="py-2 pr-3 font-semibold">What</th>
+                <th className="py-2 font-semibold">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {log.data?.rows.map((r) => (
+                <tr key={r.id} className="border-border border-b align-top">
+                  <td className="py-2 pr-3 whitespace-nowrap">
+                    {new Date(r.at).toLocaleString("en-AU", {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}
+                  </td>
+                  <td className="py-2 pr-3">{r.who}</td>
+                  <td className="py-2 pr-3">{r.action}</td>
+                  <td className="py-2 pr-3">{r.entity}</td>
+                  <td className="text-muted-foreground py-2 font-mono text-xs break-all">
+                    {r.detail}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="mt-4 flex gap-3">
+        <button
+          type="button"
+          disabled={page === 0}
+          onClick={() => setPage(page - 1)}
+          className={btnClass("outline")}
+        >
+          Newer
+        </button>
+        <button
+          type="button"
+          disabled={!log.data?.more}
+          onClick={() => setPage(page + 1)}
+          className={btnClass("outline")}
+        >
+          Older
+        </button>
+      </div>
     </Panel>
   );
 }

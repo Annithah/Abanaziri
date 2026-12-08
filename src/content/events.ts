@@ -1,6 +1,13 @@
 import type { MinistryEvent } from "./types";
 
-const common = { date: null, place: "Yarrabilba QLD [VENUE TO CONFIRM]", featured: false };
+const common = {
+  date: null,
+  place: "Yarrabilba QLD [VENUE TO CONFIRM]",
+  featured: false,
+  capacity: null,
+  published: true,
+  going: 0,
+};
 
 const demoRsvps = (n: number) =>
   Array.from({ length: n }, (_, i) => ({
@@ -8,6 +15,7 @@ const demoRsvps = (n: number) =>
     name: `Demo guest ${i + 1}`,
     email: "guest@example.com",
     guests: 2,
+    at: "Demo",
   }));
 
 export const events: MinistryEvent[] = [

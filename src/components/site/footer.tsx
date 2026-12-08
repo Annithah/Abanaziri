@@ -3,10 +3,12 @@ import { ArrowRight, Facebook, Instagram, LockKeyhole, MessageCircle, Youtube } 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { CrossGrid } from "@/components/patterns/cross-grid";
-import { uid, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
+import { subscribeFn } from "@/server-fns/public";
 import { Logo } from "./logo";
 import { Notched, type Point } from "./notched";
-import { Btn, Fact } from "./ui";
+import { Btn, Fact, Honeypot } from "./ui";
 
 /** The raised, stepped top edge: flat on the left, climbing to a plateau on the right. */
 const topEdge = (w: number, h: number): Point[] => {
@@ -77,16 +79,26 @@ export function NewsletterForm({
   className?: string;
   inputClass: string;
 }) {
-  const { update } = useStore();
+  const { lang } = useStore();
   const [email, setEmail] = useState("");
-  const submit = (e: FormEvent) => {
+  const [honey, setHoney] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    update("subscribers", (s) => [{ id: uid(), email, at: "Just now" }, ...s]);
-    setEmail("");
-    toast.success("You're on the list. Murakoze!");
+    setBusy(true);
+    try {
+      await subscribeFn({ data: { email, lang, website: honey } });
+      setEmail("");
+      toast.success("Almost there: check your inbox and confirm. Murakoze!");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Please check the address.");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
-    <form onSubmit={submit} className={className}>
+    <form onSubmit={(e) => void submit(e)} aria-busy={busy} className={cn("relative", className)}>
+      <Honeypot value={honey} onChange={setHoney} />
       <label className="relative block">
         <span className="sr-only">Email for the newsletter</span>
         <input

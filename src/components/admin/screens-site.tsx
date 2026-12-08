@@ -16,8 +16,8 @@ import {
   PreviewButton,
   rowCard,
   rowList,
-  shrinkImage,
   Toggle,
+  uploadFile,
 } from "./kit";
 import { StatsEditor } from "./record-editor";
 
@@ -32,43 +32,91 @@ function VideoSlot({
   portrait?: boolean;
   onChange: (path: string) => void;
 }) {
-  const [trial, setTrial] = useState("");
+  const [busy, setBusy] = useState(false);
   return (
     <div>
-      <Label text={`${label} file path`}>
-        <input value={src} onChange={(e) => onChange(e.target.value)} className={inputClass} />
-      </Label>
+      <p className="mb-2 text-sm font-medium">{label}</p>
       <video
-        key={trial || src}
-        src={trial || src}
+        key={src}
+        src={src}
         muted
         playsInline
         controls
         preload="metadata"
         className={cn(
-          "mt-3 rounded-2xl bg-black object-cover",
+          "rounded-2xl bg-black object-cover",
           portrait ? "aspect-[9/16] h-56" : "aspect-video w-full",
         )}
       />
       <label className={btnClass("outline", "has-focus-visible:outline-gold mt-3 cursor-pointer")}>
-        Try a new video
+        {busy ? "Uploading…" : "Upload a new video"}
         <input
           type="file"
-          accept="video/*"
+          accept="video/mp4,video/webm"
           className="sr-only"
+          disabled={busy}
           onChange={(e) => {
             const file = e.target.files?.[0];
+            e.target.value = "";
             if (!file) return;
-            if (trial) URL.revokeObjectURL(trial);
-            setTrial(URL.createObjectURL(file));
+            setBusy(true);
+            uploadFile("video", file, { alt: label })
+              .then(
+                (info) => {
+                  onChange(info.src);
+                  toast.success("The new film is live.");
+                },
+                (err: Error) => toast.error(err.message),
+              )
+              .finally(() => setBusy(false));
           }}
         />
       </label>
-      {trial && (
-        <p className="text-muted-foreground mt-2 text-sm">
-          Preview only. To publish it, place the file in public/media/ under the name above.
-        </p>
-      )}
+      <p className="text-muted-foreground mt-2 text-sm">
+        MP4 (H.264) or WebM, silent, up to 150 MB.{" "}
+        {portrait ? "Shown on phones: film it upright (9:16)." : "Shown on larger screens (16:9)."}
+      </p>
+    </div>
+  );
+}
+
+function PosterSlot({
+  label,
+  src,
+  onChange,
+}: {
+  label: string;
+  src: string;
+  onChange: (path: string) => void;
+}) {
+  return (
+    <div>
+      <p className="mb-2 text-sm font-medium">{label}</p>
+      <img
+        src={src}
+        alt={`Current ${label.toLowerCase()}`}
+        className="aspect-video w-full rounded-2xl object-cover"
+      />
+      <label className={btnClass("outline", "has-focus-visible:outline-gold mt-3 cursor-pointer")}>
+        Upload a new picture
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            uploadFile("poster", file, { alt: label }).then(
+              (info) => {
+                onChange(info.src);
+                toast.success("The new picture is live.");
+              },
+              (err: Error) => toast.error(err.message),
+            );
+          }}
+        />
+      </label>
     </div>
   );
 }
@@ -186,38 +234,12 @@ export function Homepage() {
               src={home.videoPhone}
               onChange={(videoPhone) => set({ videoPhone })}
             />
-            <div>
-              <p className="mb-2 text-sm font-medium">Poster</p>
-              <img
-                src={home.poster}
-                alt="Current hero poster"
-                className="aspect-video w-full rounded-2xl object-cover"
-              />
-              <label
-                className={btnClass(
-                  "outline",
-                  "has-focus-visible:outline-gold mt-3 cursor-pointer",
-                )}
-              >
-                Upload a new poster
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    shrinkImage(file, 1600).then(
-                      (poster) => {
-                        set({ poster });
-                        toast.success("The new poster is live.");
-                      },
-                      () => toast.error("That file could not be read as a picture."),
-                    );
-                  }}
-                />
-              </label>
-            </div>
+            <PosterSlot label="Poster" src={home.poster} onChange={(poster) => set({ poster })} />
+            <PosterSlot
+              label="Phone poster"
+              src={home.posterPhone}
+              onChange={(posterPhone) => set({ posterPhone })}
+            />
           </div>
         </Panel>
       </div>
@@ -425,12 +447,7 @@ export function GivingScreen() {
           <button
             type="button"
             className="text-link min-h-11 px-2 font-medium underline underline-offset-4"
-            onClick={() =>
-              downloadCsv("donations", [
-                ["Name", "Amount", "Fund", "Frequency", "When"],
-                ...giving.donations.map((d) => [d.name, d.amount, d.fund, d.frequency, d.at]),
-              ])
-            }
+            onClick={() => void downloadCsv("donations")}
           >
             Export CSV
           </button>
@@ -500,7 +517,7 @@ export function Translations() {
 }
 
 export function SettingsScreen() {
-  const { content, update, reset } = useStore();
+  const { content, update } = useStore();
   const { site } = content;
   const set = (change: Partial<SiteSettings>) => update("site", (s) => ({ ...s, ...change }));
   const fields = [
@@ -545,22 +562,21 @@ export function SettingsScreen() {
           />
         </Panel>
         <Panel>
-          <h2 className="display-3">Start again</h2>
-          <p className="text-muted-foreground mt-2 mb-4">
-            Removes every change made in this browser, including uploaded photos and test messages.
-          </p>
-          <details>
-            <summary className="text-destructive min-h-11 w-fit py-2 font-medium">
-              Reset the demo data
-            </summary>
-            <button
-              type="button"
-              className={btnClass("outline", "text-destructive mt-2")}
-              onClick={() => void reset().then(() => toast.success("The demo data is back."))}
+          <h2 className="display-3 mb-2">Default theme</h2>
+          <Label text="For visitors who have not chosen light or dark">
+            <select
+              value={site.defaultTheme}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "system" || v === "light" || v === "dark") set({ defaultTheme: v });
+              }}
+              className={inputClass}
             >
-              Yes, remove my changes
-            </button>
-          </details>
+              <option value="system">Follow the device</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </Label>
         </Panel>
       </div>
     </div>

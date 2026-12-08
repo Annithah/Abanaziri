@@ -45,3 +45,11 @@ coverage/
 .env
 .env.*
 .claude/settings.local.json
+
+# Backend: uploaded files, local databases, test output
+uploads/
+.data/
+.vinxi/
+.nitro/
+*.log
+e2e/.auth/

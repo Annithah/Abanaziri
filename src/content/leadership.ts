@@ -11,6 +11,8 @@ export const leaders: Leader[] = [
     name,
     bio: "Represents the ministry and guards its vision and mission.",
     term,
+    termStart: "",
+    termEnd: "",
   },
   {
     id: "deputy",
@@ -19,6 +21,8 @@ export const leaders: Leader[] = [
     name,
     bio: "Cares for members' wellbeing and coordinates the choir.",
     term,
+    termStart: "",
+    termEnd: "",
   },
   {
     id: "secretary",
@@ -27,6 +31,8 @@ export const leaders: Leader[] = [
     name,
     bio: "Keeps our records, letters and assembly minutes.",
     term,
+    termStart: "",
+    termEnd: "",
   },
   {
     id: "treasurer",
@@ -35,6 +41,8 @@ export const leaders: Leader[] = [
     name,
     bio: "Looks after contributions and reports to the Assembly.",
     term,
+    termStart: "",
+    termEnd: "",
   },
   {
     id: "prayer",
@@ -43,6 +51,8 @@ export const leaders: Leader[] = [
     name,
     bio: "Leads prayer meetings, fasting and intercession.",
     term,
+    termStart: "",
+    termEnd: "",
   },
   {
     id: "advisors",
@@ -51,6 +61,8 @@ export const leaders: Leader[] = [
     name: "[NAMES]",
     bio: "Offer wisdom and perspective to the committee.",
     term,
+    termStart: "",
+    termEnd: "",
   },
 ];
 
@@ -61,15 +73,12 @@ export const assemblies: Assembly[] = [
     kind: "Ordinary",
     date: null,
     agenda: "Activity report, financial report, plan and budget, elections",
+    invitationsSentAt: null,
+    invitationsCount: 0,
+    minutes: "",
+    attendance: null,
   },
 ];
 
-export const team: TeamUser[] = [
-  { id: "u1", name: "Legal Representative", role: "Full access", access: "Everything" },
-  { id: "u2", name: "Deputy Representative", role: "Members", access: "Members, wellbeing, choir" },
-  { id: "u3", name: "Secretary", role: "Content", access: "Content, assemblies" },
-  { id: "u4", name: "Treasurer", role: "Finance", access: "Giving, contributions" },
-  { id: "u5", name: "Prayer Leader", role: "Prayer", access: "Prayer Wall" },
-  { id: "u6", name: "Advisors", role: "View only", access: "Read everything" },
-  { id: "u7", name: "Media editor", role: "Media", access: "Gallery, testimonies, homepage" },
-];
+/** Admin accounts now live in the database (Users & Roles). The seed creates the first admin. */
+export const team: TeamUser[] = [];

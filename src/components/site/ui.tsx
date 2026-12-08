@@ -207,7 +207,8 @@ export function Photo({
   position,
   style,
 }: PhotoProps) {
-  const p = photo(name);
+  const { content } = useStore();
+  const p = photo(name, content.media);
   return (
     <div className={cn("bg-band relative overflow-hidden", className)} style={style}>
       <img
@@ -422,5 +423,24 @@ export function LightsCounter({ className }: { className?: string }) {
         <CountUp to={content.lights.count} /> lights so far
       </span>
     </p>
+  );
+}
+
+/** A field people never see and bots fill in. A filled one makes the server drop the form. */
+export function Honeypot({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <label>
+        Leave this empty
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </label>
+    </div>
   );
 }

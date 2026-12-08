@@ -1,13 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { AdminLogin } from "@/components/admin/login";
 import { AdminShell } from "@/components/admin/shell";
-
-const KEY = "abanaziri:admin";
+import { signOut } from "@/lib/auth-client";
+import { sessionFn } from "@/server-fns/admin";
 
 export const Route = createFileRoute("/admin")({
-  validateSearch: (s: Record<string, unknown>): { preview?: boolean } =>
-    s["preview"] === true ? { preview: true } : {},
   head: () => ({
     meta: [{ title: "Admin · Abanaziri Ministry" }, { name: "robots", content: "noindex" }],
   }),
@@ -15,13 +13,22 @@ export const Route = createFileRoute("/admin")({
 });
 
 function Admin() {
-  const { preview } = Route.useSearch();
-  const [open, setOpen] = useState<boolean | null>(preview ? true : null);
-  useEffect(() => {
-    if (!preview) setOpen(localStorage.getItem(KEY) === "1");
-  }, [preview]);
+  const queryClient = useQueryClient();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const session = useQuery({
+    queryKey: ["session"],
+    queryFn: () => sessionFn(),
+    staleTime: 60_000,
+  });
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["session"] });
+    await queryClient.invalidateQueries({ queryKey: ["content"] });
+  };
 
-  if (open === null)
+  // The password page is opened from an email, before anyone is signed in.
+  if (path === "/admin/reset-password") return <Outlet />;
+
+  if (session.isPending)
     return (
       <main
         id="main"
@@ -37,20 +44,15 @@ function Admin() {
         <p role="status">Opening Abanaziri Admin…</p>
       </main>
     );
-  if (!open)
-    return (
-      <AdminLogin
-        onLogin={() => {
-          localStorage.setItem(KEY, "1");
-          setOpen(true);
-        }}
-      />
-    );
+  if (!session.data) return <AdminLogin onLogin={() => void refresh()} />;
   return (
     <AdminShell
+      viewer={session.data}
       onLogout={() => {
-        localStorage.removeItem(KEY);
-        setOpen(false);
+        void signOut().finally(() => {
+          queryClient.clear();
+          void refresh();
+        });
       }}
     />
   );

@@ -1,9 +1,8 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Word } from "@/content/types";
 import { cornersFor } from "@/lib/corners";
 import { qrModules } from "@/lib/qr";
-import { StoreProvider, useStore } from "@/lib/store";
+import { diff } from "@/lib/api";
 import { currentWord, mondayOf, pastWords } from "@/lib/words";
 
 describe("cornersFor", () => {
@@ -25,6 +24,7 @@ describe("word of the week", () => {
   const word = (id: string, week: string): Word => ({
     id,
     week,
+    audio: "",
     word: id,
     say: "",
     meaning: "",
@@ -49,27 +49,36 @@ describe("word of the week", () => {
   });
 });
 
-describe("store", () => {
-  beforeEach(() => localStorage.clear());
+describe("store saves only what changed", () => {
+  const a = { id: "a", title: "One" };
+  const b = { id: "b", title: "Two" };
 
-  it("keeps an admin edit after a reload, and adds a light only for enabled sources", async () => {
-    const first = renderHook(() => useStore(), { wrapper: StoreProvider });
-    await waitFor(() => expect(first.result.current.ready).toBe(true));
-    const before = first.result.current.content.lights.count;
-    act(() => {
-      first.result.current.update("home", (h) => ({ ...h, titleTop: "Called out" }));
-      first.result.current.addLight("prayer");
-      first.result.current.update("lights", (l) => ({
-        ...l,
-        sources: { ...l.sources, prayer: false },
-      }));
-      first.result.current.addLight("prayer");
+  it("sends nothing when nothing changed", () => {
+    expect(diff("events", [a, b] as never, [a, b] as never)).toBeNull();
+  });
+
+  it("sends only the edited record and the removed id", () => {
+    const edited = { ...a, title: "Changed" };
+    expect(diff("events", [a, b] as never, [edited] as never)).toEqual({
+      kind: "list",
+      upsert: [edited],
+      remove: ["b"],
     });
-    first.unmount();
+  });
 
-    const second = renderHook(() => useStore(), { wrapper: StoreProvider });
-    await waitFor(() => expect(second.result.current.ready).toBe(true));
-    expect(second.result.current.content.home.titleTop).toBe("Called out");
-    expect(second.result.current.content.lights.count).toBe(before + 1);
+  it("sends a whole object for settings", () => {
+    const before = { name: "Abanaziri" };
+    const after = { name: "Abanaziri Ministry" };
+    expect(diff("site", before as never, after as never)).toEqual({ kind: "object", value: after });
+  });
+
+  it("turns translation edits into en/rw pairs", () => {
+    expect(diff("translations", { Home: "Ahabanza" }, { Home: "Ahabanza", Give: "Tanga" })).toEqual(
+      {
+        kind: "list",
+        upsert: [{ en: "Give", rw: "Tanga" }],
+        remove: [],
+      },
+    );
   });
 });

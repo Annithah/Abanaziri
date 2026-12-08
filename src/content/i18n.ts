@@ -2,7 +2,7 @@ export type Lang = "en" | "rw";
 
 /**
  * Kinyarwanda for UI strings and headings, keyed by the English text. A string without an entry is
- * shown in English with a visible [RW TO TRANSLATE] mark, so gaps are easy to find.
+ * shown in English, with a small "RW soon" hint on the page; the admin lists the gaps.
  * Wording comes from the ministry's constitution and design brief; nav labels still need a review.
  */
 export const rw: Record<string, string> = {
@@ -83,7 +83,14 @@ export const rw: Record<string, string> = {
   "Your name": "Izina ryawe",
 };
 
+/** Phrases asked for in Kinyarwanda that have no translation yet (drives the "RW soon" hint). */
+export const missingRw = new Set<string>();
+
+/** Kinyarwanda when there is a translation, otherwise the English text (never a visible marker). */
 export function translate(lang: Lang, text: string, edited: Record<string, string> = {}): string {
-  if (lang === "en") return text;
-  return (edited[text] || rw[text]) ?? `${text} [RW TO TRANSLATE]`;
+  if (lang === "en" || !text) return text;
+  const found = edited[text] || rw[text];
+  if (found) return found;
+  missingRw.add(text);
+  return text;
 }

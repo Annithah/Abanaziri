@@ -3,9 +3,11 @@ import { useState, type ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CrossIcon } from "@/components/patterns/mark";
-import { btnClass, Field, fieldClass } from "@/components/site/ui";
+import { btnClass, Field, fieldClass, Honeypot } from "@/components/site/ui";
 import { prayerCategories } from "@/content/prayers";
-import { uid, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
+import { prayerFn } from "@/server-fns/public";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const schema = z.object({
@@ -42,8 +44,9 @@ function Switch({
 }
 
 export function PrayerForm() {
-  const { update, addLight, t } = useStore();
+  const { t } = useStore();
   const [sent, setSent] = useState<"private" | "pending" | null>(null);
+  const [honey, setHoney] = useState("");
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -59,37 +62,26 @@ export function PrayerForm() {
   const anonymous = form.watch("anonymous");
   const length = form.watch("text").length;
 
-  const submit = form.handleSubmit((v) => {
-    const status = v.keepPrivate ? "private" : "pending";
-    update("prayers", (list) => [
-      {
-        id: uid(),
-        name: v.anonymous || !v.name ? "Anonymous" : v.name,
-        category: v.category,
-        text: v.text,
-        at: "Just now",
-        prayed: 0,
-        status,
-        sample: false,
-      },
-      ...list,
-    ]);
-    setSent(status);
-    form.reset();
-    // Bring the sky into view first, so the visitor sees their own cross arrive.
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    setTimeout(() => addLight("prayer"), 700);
+  const submit = form.handleSubmit(async (v) => {
+    try {
+      const res = await prayerFn({ data: { ...v, website: honey } });
+      setSent(res.status);
+      form.reset();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Your prayer could not be sent.");
+    }
   });
 
   if (sent) {
     return (
       <div role="status" className="animate-rise py-10 text-center">
         <CrossIcon className="text-gold size-12" />
-        <h2 className="display-2 mt-5">Your light has joined the story.</h2>
+        <h2 className="display-2 mt-5">Your prayer is in good hands.</h2>
         <p className="text-muted-foreground mx-auto mt-3 max-w-md">
           {sent === "private"
             ? "Only the prayer team will read your request."
-            : "Someone will read it with care before it appears on the wall."}
+            : "Someone will read it with care before it appears on the wall, and a new light joins the sky."}
         </p>
         <button type="button" onClick={() => setSent(null)} className={btnClass("outline", "mt-7")}>
           {t("Share another prayer")}
@@ -99,7 +91,8 @@ export function PrayerForm() {
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-6">
+    <form onSubmit={(e) => void submit(e)} noValidate className="relative grid gap-6">
+      <Honeypot value={honey} onChange={setHoney} />
       <Field label={t("How can we pray for you?")} error={errors.text?.message}>
         <textarea
           {...form.register("text")}

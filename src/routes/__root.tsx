@@ -128,7 +128,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StoreProvider>
+      <StoreProvider scope={path.startsWith("/admin") ? "admin" : "public"}>
         <Loader />
         {/* Required: nested routes render in <Outlet />. Removing it breaks all child routes. */}
         {bare ? (

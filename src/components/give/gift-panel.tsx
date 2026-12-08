@@ -1,6 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { toast } from "sonner";
 import { btnClass, fieldClass } from "@/components/site/ui";
-import { uid, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
+import { checkoutFn, givingStatusFn } from "@/server-fns/giving";
 import { cn } from "@/lib/utils";
 
 export type Frequency = "monthly" | "once";
@@ -42,33 +45,49 @@ export function GiftPanel({
   done,
   setDone,
 }: GiftPanelProps) {
-  const { content, update, addLight, t } = useStore();
+  const { content, addLight, t } = useStore();
   const { tiers, funds } = content.giving;
   const [custom, setCustom] = useState(false);
   const [frequency, setFrequency] = useState<Frequency>(initialFrequency);
+  const member = initialFund === "member";
   const [fund, setFund] = useState(
     funds.find((f) => f === initialFund) ?? funds[0] ?? "Where needed most",
   );
   const [checkout, setCheckout] = useState(false);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const status = useQuery({
+    queryKey: ["giving-status"],
+    queryFn: () => givingStatusFn(),
+    staleTime: 300_000,
+  });
+  const live = status.data?.enabled === true;
 
-  const finish = () => {
-    update("giving", (g) => ({
-      ...g,
-      donations: [
-        {
-          id: uid(),
-          name: name.trim() || "Anonymous",
+  /** Live: off to Stripe Checkout. Prototype (no Stripe keys): a clearly labelled rehearsal. */
+  const finish = async () => {
+    if (!live) {
+      addLight("gift");
+      setDone(true);
+      return;
+    }
+    setBusy(true);
+    try {
+      const { url } = await checkoutFn({
+        data: {
           amount,
+          frequency: frequency === "monthly" ? "monthly" : "one_time",
           fund,
-          frequency: frequency === "monthly" ? "Monthly" : "One time",
-          at: "Just now",
+          name: name.trim(),
+          email: email.trim(),
+          member,
         },
-        ...g.donations,
-      ],
-    }));
-    addLight("gift");
-    setDone(true);
+      });
+      window.location.assign(url);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The payment page could not open.");
+      setBusy(false);
+    }
   };
 
   const shell = "bg-deep text-ivory px-5 py-8 sm:px-8 md:px-9 md:py-10";
@@ -100,12 +119,18 @@ export function GiftPanel({
   if (checkout) {
     return (
       <div className={shell}>
-        <p className="bg-gold text-deep inline-block rounded-full px-4 py-1.5 text-[.9375rem] font-semibold">
-          Prototype – payments not active
-        </p>
-        <h1 className="display-2 mt-5">{summary}</h1>
+        {!live && (
+          <p className="bg-gold text-deep inline-block rounded-full px-4 py-1.5 text-[.9375rem] font-semibold">
+            Prototype – payments not active
+          </p>
+        )}
+        <h1 className="display-2 mt-5">
+          {member ? "$20 every month: member contribution" : summary}
+        </h1>
         <p className="text-ivory/85 mt-3">
-          No card details are asked for and nothing will be charged.
+          {live
+            ? "You will enter your card on Stripe's secure page. We never see or store card numbers."
+            : "No card details are asked for and nothing will be charged."}
         </p>
         <label className="mt-6 block">
           <span className="mb-1.5 block font-medium">{t("Your name")} (optional)</span>
@@ -113,6 +138,18 @@ export function GiftPanel({
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
+            className={fieldClass}
+          />
+        </label>
+        <label className="mt-4 block">
+          <span className="mb-1.5 block font-medium">
+            Email for your receipt{live ? "" : " (optional)"}
+          </span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
             className={fieldClass}
           />
         </label>
@@ -124,8 +161,17 @@ export function GiftPanel({
           >
             {t("Back")}
           </button>
-          <button type="button" onClick={finish} className={btnClass("gold")}>
-            Finish the rehearsal
+          <button
+            type="button"
+            onClick={() => void finish()}
+            disabled={busy}
+            className={btnClass("gold")}
+          >
+            {live
+              ? busy
+                ? "Opening the secure page…"
+                : "Continue to secure payment"
+              : "Finish the rehearsal"}
           </button>
         </div>
       </div>

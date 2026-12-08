@@ -12,9 +12,10 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { btnClass, Photo } from "@/components/site/ui";
+import { btnClass } from "@/components/site/ui";
 import { useStore } from "@/lib/store";
-import { adminScreens, quickCreate } from "./nav";
+import type { ViewerInfo } from "@/server-fns/content";
+import { adminScreens, quickCreate, roleLabel, visibleScreens } from "./nav";
 
 const item =
   "group flex min-h-11 items-center gap-3 rounded-full px-1.5 text-[.9375rem] text-ivory transition-colors hover:bg-white/10 data-[status=active]:bg-teal data-[status=active]:font-medium data-[status=active]:text-white md:max-xl:justify-center md:max-xl:px-0";
@@ -23,8 +24,16 @@ const pill =
 const tab =
   "flex min-h-15 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-ivory/75 data-[status=active]:text-gold-soft";
 
-export function AdminShell({ onLogout }: { onLogout: () => void }) {
+export function AdminShell({ viewer, onLogout }: { viewer: ViewerInfo; onLogout: () => void }) {
   const { theme, toggleTheme } = useStore();
+  const screens = visibleScreens(viewer);
+  const creates = quickCreate.filter((q) => viewer.permissions[q.area].write);
+  const initials = viewer.name
+    .split(/\s+/)
+    .map((w) => w[0] ?? "")
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const more = useRef<HTMLDetailsElement>(null);
   const create = useRef<HTMLDetailsElement>(null);
@@ -59,7 +68,7 @@ export function AdminShell({ onLogout }: { onLogout: () => void }) {
             </span>
             <span className="md:max-xl:sr-only">Overview</span>
           </Link>
-          {adminScreens.map((s) => (
+          {screens.map((s) => (
             <Link
               key={s.key}
               to="/admin/$screen"
@@ -75,17 +84,15 @@ export function AdminShell({ onLogout }: { onLogout: () => void }) {
           ))}
         </nav>
         <div className="bg-deep/55 mt-3 flex items-center gap-3 rounded-[1.5rem] p-2 md:max-xl:flex-col">
-          <Photo
-            name="smiling-volunteer"
-            decorative
-            position="50% 18%"
-            sizes="44px"
-            className="size-11 shrink-0 rounded-full"
-            imgClassName="scale-150"
-          />
+          <span
+            aria-hidden
+            className="bg-gold text-deep grid size-11 shrink-0 place-items-center rounded-full font-semibold"
+          >
+            {initials}
+          </span>
           <span className="min-w-0 flex-1 text-sm leading-5 md:max-xl:hidden">
-            <span className="block font-semibold">Demo editor</span>
-            <span className="text-[.8125rem]">Legal Representative</span>
+            <span className="block truncate font-semibold">{viewer.name}</span>
+            <span className="block truncate text-[.8125rem]">{roleLabel(viewer.roles)}</span>
           </span>
           <button
             type="button"
@@ -106,7 +113,9 @@ export function AdminShell({ onLogout }: { onLogout: () => void }) {
         <header className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div>
             <h1 className="display-2">{title}</h1>
-            <p className="text-muted-foreground text-sm">Demo data, saved in this browser only</p>
+            <p className="text-muted-foreground text-sm">
+              Signed in as {viewer.email} · changes save automatically
+            </p>
           </div>
           <span className="flex items-center gap-1">
             <Link
@@ -125,24 +134,26 @@ export function AdminShell({ onLogout }: { onLogout: () => void }) {
               <Sun className="hidden size-5 dark:block" aria-hidden />
               <Moon className="size-5 dark:hidden" aria-hidden />
             </button>
-            <details ref={create} className="relative ml-1">
-              <summary className={btnClass("deep", "min-h-11 list-none px-5")}>
-                <Plus className="size-4.5" aria-hidden /> Quick create
-              </summary>
-              <ul className="bg-card shadow-lift absolute right-0 z-20 mt-2 w-52 rounded-2xl p-2">
-                {quickCreate.map((q) => (
-                  <li key={q.to}>
-                    <Link
-                      to="/admin/$screen"
-                      params={{ screen: q.to }}
-                      className="hover:bg-muted block rounded-xl px-4 py-3"
-                    >
-                      {q.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
+            {creates.length > 0 && (
+              <details ref={create} className="relative ml-1">
+                <summary className={btnClass("deep", "min-h-11 list-none px-5")}>
+                  <Plus className="size-4.5" aria-hidden /> Quick create
+                </summary>
+                <ul className="bg-card shadow-lift absolute right-0 z-20 mt-2 w-52 rounded-2xl p-2">
+                  {creates.map((q) => (
+                    <li key={q.to}>
+                      <Link
+                        to="/admin/$screen"
+                        params={{ screen: q.to }}
+                        className="hover:bg-muted block rounded-xl px-4 py-3"
+                      >
+                        {q.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </span>
         </header>
         <Outlet />
@@ -170,7 +181,7 @@ export function AdminShell({ onLogout }: { onLogout: () => void }) {
           </summary>
           <div className="bg-deep text-ivory fixed inset-x-0 bottom-15 max-h-[72svh] overflow-y-auto rounded-t-[1.75rem] p-4">
             <ul className="grid grid-cols-2 gap-1">
-              {adminScreens.map((s) => (
+              {screens.map((s) => (
                 <li key={s.key}>
                   <Link to="/admin/$screen" params={{ screen: s.key }} className={item}>
                     <span className={pill}>

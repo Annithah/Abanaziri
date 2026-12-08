@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Chip, Photo, photoZoom, Skeleton } from "@/components/site/ui";
 import { photo } from "@/content/images";
-import type { Crop, GalleryItem } from "@/content/types";
+import type { Content, Crop, GalleryItem } from "@/content/types";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -14,11 +14,11 @@ const crops: Record<Crop, string> = {
   card: "rounded-card",
 };
 
-function ratio(item: GalleryItem) {
+function ratio(item: GalleryItem, media: Content["media"]) {
   if (item.crop === "circle") return 1;
   if (item.crop === "arch") return 0.74;
   if (item.crop === "pill") return 0.62;
-  const p = photo(item.photo);
+  const p = photo(item.photo, media);
   return Math.min(1.5, Math.max(0.75, p.width / p.height));
 }
 
@@ -31,11 +31,13 @@ function Lightbox({
   index: number | null;
   setIndex: (i: number | null) => void;
 }) {
+  const { content } = useStore();
+  const media = content.media;
   const startX = useRef(0);
   const item = index === null ? undefined : items[index];
   const move = (by: number) =>
     index !== null && setIndex((index + by + items.length) % items.length);
-  const p = item ? photo(item.photo) : null;
+  const p = item ? photo(item.photo, media) : null;
   const control = "glass grid size-13 place-items-center rounded-full hover:bg-white/25";
   return (
     <Dialog.Root open={!!item} onOpenChange={(o) => !o && setIndex(null)}>
@@ -61,8 +63,8 @@ function Lightbox({
           {p && item && (
             <figure className="flex min-h-0 flex-1 flex-col items-center px-4 pb-28 md:px-24 md:pb-8">
               <img
-                src={item.src ?? p.src}
-                srcSet={item.src ? undefined : p.srcSet}
+                src={p.src}
+                srcSet={p.srcSet}
                 sizes="90vw"
                 width={p.width}
                 height={p.height}
@@ -168,10 +170,9 @@ export function GalleryWall({ album, setAlbum }: { album: string; setAlbum: (a: 
               >
                 <Photo
                   name={g.photo}
-                  src={g.src}
                   className="w-full"
                   imgClassName={photoZoom}
-                  style={{ aspectRatio: ratio(g) }}
+                  style={{ aspectRatio: ratio(g, content.media) }}
                   sizes="(min-width: 1024px) 300px, 46vw"
                 />
                 <span className="from-deep/85 absolute inset-0 flex items-end justify-center bg-linear-to-t to-transparent to-55% p-5 text-center font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">

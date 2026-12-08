@@ -28,6 +28,15 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+- **Database: self-managed PostgreSQL via Drizzle ORM in server/db (owner decision, Dec 2026).
+  Lovable must not manage the schema.** The schema is `server/db/schema.ts`, migrations are
+  generated with `npm run db:generate` into `server/db/migrations/`, and the seed is
+  `server/db/seed.ts`. This overrides the "Database" line in the Lovable block above. Do not
+  enable Lovable Cloud / Supabase for this project.
+- The server lives in `server/` (auth, mail, Stripe, storage, rules) and is reached only through
+  TanStack Start server functions in `src/server-fns/` and server routes in `src/routes/api/`.
+  Every admin server function checks the caller's role on the server (`server/rbac.ts`).
 - The public site has one route per page; brand tokens are in src/styles.css. All content comes from
-  one store (src/lib/store.tsx, seeded from src/content), so edits in /admin show on the site.
+  one store (src/lib/store.tsx) backed by the database through `src/lib/api.ts`, so edits in /admin
+  show on the site.
 - Unknown facts stay visible as `[PLACEHOLDER]` or `[TO CONFIRM]`. Never invent dates, numbers or contacts.

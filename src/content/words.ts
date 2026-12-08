@@ -9,6 +9,7 @@ export const words: Word[] = [
     verse: "May the God of hope fill you with all joy and peace as you trust in him.",
     reference: "Romans 15:13",
     week: "",
+    audio: "",
   },
   {
     id: "urukundo",
@@ -18,6 +19,7 @@ export const words: Word[] = [
     verse: "And now these three remain: faith, hope and love. But the greatest of these is love.",
     reference: "1 Corinthians 13:13",
     week: "",
+    audio: "",
   },
   {
     id: "amahoro",
@@ -27,6 +29,7 @@ export const words: Word[] = [
     verse: "Peace I leave with you; my peace I give you.",
     reference: "John 14:27",
     week: "",
+    audio: "",
   },
   {
     id: "kwizera",
@@ -36,5 +39,6 @@ export const words: Word[] = [
     verse: "Now faith is confidence in what we hope for and assurance about what we do not see.",
     reference: "Hebrews 11:1",
     week: "",
+    audio: "",
   },
 ];

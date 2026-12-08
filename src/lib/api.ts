@@ -1,60 +1,69 @@
-import { seed } from "@/content/seed";
-import type { Content } from "@/content/types";
+import type { Content, ContentKey } from "@/content/types";
+import { getContentFn, getLightsFn, saveContentFn, type LoadResult } from "@/server-fns/content";
 
 /**
- * The only door between the site and its data. Components never touch storage directly, so this
- * local implementation can be replaced by a Supabase one (through Lovable) without changing them:
- * write an object with these four methods and export it as `api`.
+ * The only door between the site and its data: the PostgreSQL database, reached through TanStack
+ * Start server functions. Components never call these directly; they go through the store.
+ * (Only theme, language and the "I already prayed" marks still live in the browser.)
  */
+export type Change =
+  { kind: "object"; value: unknown } | { kind: "list"; upsert: unknown[]; remove: string[] };
+
 export interface ContentApi {
-  load(): Promise<Content>;
-  save<K extends keyof Content>(key: K, value: Content[K]): Promise<void>;
-  reset(): Promise<void>;
-  /** Called when another tab or frame changes the content. Returns an unsubscribe function. */
-  subscribe(onChange: (content: Content) => void): () => void;
+  load(scope: "public" | "admin", lang: "en" | "rw"): Promise<LoadResult>;
+  save(key: ContentKey, change: Change): Promise<void>;
+  lights(): Promise<number>;
 }
 
-const PREFIX = "abanaziri:content:v2:";
-/** Small artificial latency, so loading states can be seen and tested. */
-const LATENCY_MS = 450;
-const keys = Object.keys(seed) as (keyof Content)[];
-
-function readAll(): Content {
-  const content: Content = { ...seed };
-  const merge = <K extends keyof Content>(key: K) => {
-    try {
-      const raw = localStorage.getItem(PREFIX + key);
-      if (raw) content[key] = JSON.parse(raw) as Content[K];
-    } catch {
-      // Unreadable storage (private mode, corrupted value): keep the seed for this key.
-    }
-  };
-  keys.forEach(merge);
-  return content;
-}
-
-const localApi: ContentApi = {
-  async load() {
-    await new Promise((resolve) => setTimeout(resolve, LATENCY_MS));
-    return readAll();
+export const api: ContentApi = {
+  load: (scope, lang) => getContentFn({ data: { scope, lang } }),
+  async save(key, change) {
+    await saveContentFn({ data: { key: key as never, change } });
   },
-  async save(key, value) {
-    try {
-      localStorage.setItem(PREFIX + key, JSON.stringify(value));
-    } catch {
-      // Storage full or blocked: the change still lives in memory for this visit.
-    }
-  },
-  async reset() {
-    keys.forEach((key) => localStorage.removeItem(PREFIX + key));
-  },
-  subscribe(onChange) {
-    const listener = (e: StorageEvent) => {
-      if (e.key?.startsWith(PREFIX)) onChange(readAll());
-    };
-    window.addEventListener("storage", listener);
-    return () => window.removeEventListener("storage", listener);
+  async lights() {
+    return (await getLightsFn()).count;
   },
 };
 
-export const api: ContentApi = localApi;
+/* --------------------------------------------------------------- what changed since saving */
+
+const idOf = (item: unknown): string | null => {
+  if (item && typeof item === "object") {
+    const o = item as Record<string, unknown>;
+    const id = o["id"] ?? o["slug"];
+    if (typeof id === "string") return id;
+  }
+  return null;
+};
+
+/**
+ * The smallest change that turns `before` into `after`: only the records that differ are sent,
+ * so two people editing different records never overwrite each other.
+ */
+export function diff<K extends ContentKey>(
+  key: K,
+  before: Content[K],
+  after: Content[K],
+): Change | null {
+  if (key === "translations") {
+    const a = before as Record<string, string>;
+    const b = after as Record<string, string>;
+    const upsert = Object.entries(b)
+      .filter(([en, rw]) => a[en] !== rw)
+      .map(([en, rw]) => ({ en, rw }));
+    const remove = Object.keys(a).filter((en) => !(en in b));
+    return upsert.length || remove.length ? { kind: "list", upsert, remove } : null;
+  }
+  const asList = (v: unknown): unknown[] | null =>
+    Array.isArray(v) ? v : key === "media" && v && typeof v === "object" ? Object.values(v) : null;
+  const listA = asList(before);
+  const listB = asList(after);
+  if (listA && listB) {
+    const old = new Map(listA.map((x) => [idOf(x), JSON.stringify(x)]));
+    const upsert = listB.filter((x) => old.get(idOf(x)) !== JSON.stringify(x));
+    const ids = new Set(listB.map(idOf));
+    const remove = listA.map(idOf).filter((id): id is string => id !== null && !ids.has(id));
+    return upsert.length || remove.length ? { kind: "list", upsert, remove } : null;
+  }
+  return JSON.stringify(before) === JSON.stringify(after) ? null : { kind: "object", value: after };
+}

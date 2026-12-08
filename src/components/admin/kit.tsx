@@ -4,6 +4,9 @@ import { useState, type ReactNode } from "react";
 import { Screen } from "@/components/site/devices";
 import { Chip } from "@/components/site/ui";
 import { cn } from "@/lib/utils";
+import type { MediaInfo } from "@/content/types";
+import { exportFn } from "@/server-fns/admin";
+import { toast } from "sonner";
 
 export const inputClass =
   "w-full rounded-xl border border-input bg-card px-3.5 py-2.5 text-[.9375rem] placeholder:text-muted-foreground";
@@ -144,30 +147,75 @@ export function PreviewButton({ path }: { path: string }) {
   );
 }
 
-export function downloadCsv(name: string, rows: (string | number)[][]) {
-  // A leading =, +, - or @ would run as a formula when the file is opened in a spreadsheet.
-  const cell = (v: string | number) => {
-    const s = String(v);
-    const safe = typeof v === "string" && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
-    return `"${safe.replace(/"/g, '""')}"`;
-  };
-  const url = URL.createObjectURL(
-    new Blob([rows.map((r) => r.map(cell).join(",")).join("\n")], { type: "text/csv" }),
-  );
+function save(filename: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${name}.csv`;
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
 }
 
-/** Shrinks a picture before it is stored in the browser. */
-export async function shrinkImage(file: File, max: number): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.76);
+/** Builds the CSV on the server (where the role is checked and the export is logged), then saves it. */
+export async function downloadCsv(
+  kind: "members" | "donations" | "subscribers" | "rsvps" | "contributions" | "audit",
+  eventId?: string,
+) {
+  try {
+    const { filename, csv } = await exportFn({ data: { kind, ...(eventId ? { eventId } : {}) } });
+    save(filename, new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : "The export failed.");
+  }
+}
+
+export type UploadPurpose =
+  "gallery" | "media" | "poster" | "video" | "testimony" | "word" | "minutes";
+
+/** Sends one file to /api/admin/upload. The server checks the role, the file type and size. */
+export async function uploadFile(
+  purpose: UploadPurpose,
+  file: File,
+  extra: { alt?: string; peaks?: number[]; seconds?: number } = {},
+): Promise<MediaInfo> {
+  const form = new FormData();
+  form.set("purpose", purpose);
+  form.set("file", file);
+  if (extra.alt) form.set("alt", extra.alt);
+  if (extra.peaks) form.set("peaks", JSON.stringify(extra.peaks));
+  if (extra.seconds !== undefined) form.set("seconds", String(Math.round(extra.seconds)));
+  const res = await fetch("/api/admin/upload", {
+    method: "POST",
+    body: form,
+    credentials: "same-origin",
+  });
+  const data = (await res.json()) as MediaInfo & { message?: string };
+  if (!res.ok) throw new Error(data.message ?? "The upload failed.");
+  return data;
+}
+
+/** Reads a recording in the browser (Web Audio) to draw its waveform: 120 peaks between 0 and 1. */
+export async function audioPeaks(
+  file: File,
+  count = 120,
+): Promise<{ peaks: number[]; seconds: number }> {
+  const Ctx = window.AudioContext;
+  const ctx = new Ctx();
+  try {
+    const audio = await ctx.decodeAudioData(await file.arrayBuffer());
+    const data = audio.getChannelData(0);
+    const step = Math.max(1, Math.floor(data.length / count));
+    const raw = Array.from({ length: count }, (_, i) => {
+      let max = 0;
+      for (let j = i * step; j < Math.min(data.length, (i + 1) * step); j++) {
+        const v = Math.abs(data[j] ?? 0);
+        if (v > max) max = v;
+      }
+      return max;
+    });
+    const top = Math.max(...raw, 0.0001);
+    return { peaks: raw.map((v) => Number((v / top).toFixed(3))), seconds: audio.duration };
+  } finally {
+    void ctx.close();
+  }
 }

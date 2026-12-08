@@ -10,6 +10,9 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  // The server talks to PostgreSQL, sends mail over SMTP, writes uploads to disk and runs sharp,
+  // none of which a Cloudflare Worker can do: build a Node server (.output/server/index.mjs).
+  nitro: { preset: "node-server" },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

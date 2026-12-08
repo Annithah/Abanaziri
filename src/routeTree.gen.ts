@@ -22,10 +22,15 @@ import { Route as PrayerWallRouteImport } from './routes/prayer-wall'
 import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminScreenRouteImport } from './routes/admin.$screen'
+import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
+import { Route as FilesSplatRouteImport } from './routes/files/$'
 import { Route as ProgrammesIndexRouteImport } from './routes/programmes.index'
 import { Route as ProgrammesSlugRouteImport } from './routes/programmes.$slug'
+import { Route as ApiAdminUploadRouteImport } from './routes/api/admin/upload'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -92,6 +97,11 @@ const AdminScreenRoute = AdminScreenRouteImport.update({
   path: '/$screen',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AdminRoute,
+} as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
@@ -102,6 +112,11 @@ const EventsIdRoute = EventsIdRouteImport.update({
   path: '/events/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FilesSplatRoute = FilesSplatRouteImport.update({
+  id: '/files/$',
+  path: '/files/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgrammesIndexRoute = ProgrammesIndexRouteImport.update({
   id: '/programmes/',
   path: '/programmes/',
@@ -110,6 +125,21 @@ const ProgrammesIndexRoute = ProgrammesIndexRouteImport.update({
 const ProgrammesSlugRoute = ProgrammesSlugRouteImport.update({
   id: '/programmes/$slug',
   path: '/programmes/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminUploadRoute = ApiAdminUploadRouteImport.update({
+  id: '/api/admin/upload',
+  path: '/api/admin/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe/webhook',
+  path: '/api/stripe/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -126,11 +156,16 @@ export interface FileRoutesByFullPath {
   '/prayer-wall': typeof PrayerWallRoute
   '/showcase': typeof ShowcaseRoute
   '/admin/$screen': typeof AdminScreenRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
   '/events/$id': typeof EventsIdRoute
+  '/files/$': typeof FilesSplatRoute
   '/programmes/$slug': typeof ProgrammesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/programmes/': typeof ProgrammesIndexRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -144,11 +179,16 @@ export interface FileRoutesByTo {
   '/prayer-wall': typeof PrayerWallRoute
   '/showcase': typeof ShowcaseRoute
   '/admin/$screen': typeof AdminScreenRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
   '/events/$id': typeof EventsIdRoute
+  '/files/$': typeof FilesSplatRoute
   '/programmes/$slug': typeof ProgrammesSlugRoute
   '/admin': typeof AdminIndexRoute
   '/events': typeof EventsIndexRoute
   '/programmes': typeof ProgrammesIndexRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -164,11 +204,16 @@ export interface FileRoutesById {
   '/prayer-wall': typeof PrayerWallRoute
   '/showcase': typeof ShowcaseRoute
   '/admin/$screen': typeof AdminScreenRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
   '/events/$id': typeof EventsIdRoute
+  '/files/$': typeof FilesSplatRoute
   '/programmes/$slug': typeof ProgrammesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/programmes/': typeof ProgrammesIndexRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -185,11 +230,16 @@ export interface FileRouteTypes {
     | '/prayer-wall'
     | '/showcase'
     | '/admin/$screen'
+    | '/admin/reset-password'
     | '/events/$id'
+    | '/files/$'
     | '/programmes/$slug'
     | '/admin/'
     | '/events/'
     | '/programmes/'
+    | '/api/admin/upload'
+    | '/api/auth/$'
+    | '/api/stripe/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -203,11 +253,16 @@ export interface FileRouteTypes {
     | '/prayer-wall'
     | '/showcase'
     | '/admin/$screen'
+    | '/admin/reset-password'
     | '/events/$id'
+    | '/files/$'
     | '/programmes/$slug'
     | '/admin'
     | '/events'
     | '/programmes'
+    | '/api/admin/upload'
+    | '/api/auth/$'
+    | '/api/stripe/webhook'
   id:
     | '__root__'
     | '/'
@@ -222,11 +277,16 @@ export interface FileRouteTypes {
     | '/prayer-wall'
     | '/showcase'
     | '/admin/$screen'
+    | '/admin/reset-password'
     | '/events/$id'
+    | '/files/$'
     | '/programmes/$slug'
     | '/admin/'
     | '/events/'
     | '/programmes/'
+    | '/api/admin/upload'
+    | '/api/auth/$'
+    | '/api/stripe/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -242,9 +302,13 @@ export interface RootRouteChildren {
   PrayerWallRoute: typeof PrayerWallRoute
   ShowcaseRoute: typeof ShowcaseRoute
   EventsIdRoute: typeof EventsIdRoute
+  FilesSplatRoute: typeof FilesSplatRoute
   ProgrammesSlugRoute: typeof ProgrammesSlugRoute
   EventsIndexRoute: typeof EventsIndexRoute
   ProgrammesIndexRoute: typeof ProgrammesIndexRoute
+  ApiAdminUploadRoute: typeof ApiAdminUploadRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -340,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminScreenRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/reset-password': {
+      id: '/admin/reset-password'
+      path: '/reset-password'
+      fullPath: '/admin/reset-password'
+      preLoaderRoute: typeof AdminResetPasswordRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/events/': {
       id: '/events/'
       path: '/events'
@@ -352,6 +423,13 @@ declare module '@tanstack/react-router' {
       path: '/events/$id'
       fullPath: '/events/$id'
       preLoaderRoute: typeof EventsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/files/$': {
+      id: '/files/$'
+      path: '/files/$'
+      fullPath: '/files/$'
+      preLoaderRoute: typeof FilesSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/programmes/': {
@@ -368,16 +446,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgrammesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/upload': {
+      id: '/api/admin/upload'
+      path: '/api/admin/upload'
+      fullPath: '/api/admin/upload'
+      preLoaderRoute: typeof ApiAdminUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stripe/webhook': {
+      id: '/api/stripe/webhook'
+      path: '/api/stripe/webhook'
+      fullPath: '/api/stripe/webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AdminRouteChildren {
   AdminScreenRoute: typeof AdminScreenRoute
+  AdminResetPasswordRoute: typeof AdminResetPasswordRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminScreenRoute: AdminScreenRoute,
+  AdminResetPasswordRoute: AdminResetPasswordRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -396,9 +497,13 @@ const rootRouteChildren: RootRouteChildren = {
   PrayerWallRoute: PrayerWallRoute,
   ShowcaseRoute: ShowcaseRoute,
   EventsIdRoute: EventsIdRoute,
+  FilesSplatRoute: FilesSplatRoute,
   ProgrammesSlugRoute: ProgrammesSlugRoute,
   EventsIndexRoute: EventsIndexRoute,
   ProgrammesIndexRoute: ProgrammesIndexRoute,
+  ApiAdminUploadRoute: ApiAdminUploadRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,5 +1,26 @@
 import type { PhotoName } from "./images";
 
+/** A picture, recording or film in the media library (media_assets), resolved by its slug. */
+export interface MediaInfo {
+  slug: string;
+  kind: "image" | "audio" | "video" | "document";
+  src: string;
+  /** The 800px rendition, when there is one. */
+  small: string | null;
+  width: number;
+  height: number;
+  alt: string;
+  altRw: string;
+  credit: string;
+  sourceUrl: string;
+  licence: string;
+  showsMinors: boolean;
+  childConsent: boolean;
+  /** Audio: normalised peaks (0–1) for the arc waveform, and the length in seconds. */
+  peaks: number[] | null;
+  seconds: number | null;
+}
+
 /** A number the ministry must confirm. While `value` is null the `placeholder` stays visible. */
 export interface Stat {
   id: string;
@@ -19,6 +40,7 @@ export interface SiteSettings {
   youtube: string;
   whatsapp: string;
   loaderEnabled: boolean;
+  defaultTheme: "system" | "light" | "dark";
 }
 
 export type HomeSectionId =
@@ -33,10 +55,13 @@ export type HomeSectionId =
   | "events"
   | "give";
 
+export type PatternName = "none" | "rosette" | "rising" | "cross" | "imigongo" | "constellation";
+
 export interface HomeSection {
   id: HomeSectionId;
   label: string;
   visible: boolean;
+  pattern: PatternName;
 }
 
 export interface HomeSettings {
@@ -48,6 +73,7 @@ export interface HomeSettings {
   videoDesktop: string;
   videoPhone: string;
   poster: string;
+  posterPhone: string;
   stats: Stat[];
   sections: HomeSection[];
 }
@@ -70,6 +96,11 @@ export interface Ministry {
   published: boolean;
 }
 
+export interface Partner {
+  name: string;
+  url: string;
+}
+
 export interface Programme {
   slug: string;
   number: string;
@@ -78,6 +109,7 @@ export interface Programme {
   intro: string[];
   activities: string[];
   stats: Stat[];
+  partners: Partner[];
   photo: PhotoName;
   draft: boolean;
   published: boolean;
@@ -90,6 +122,7 @@ export interface Rsvp {
   name: string;
   email: string;
   guests: number;
+  at: string;
 }
 
 export interface MinistryEvent {
@@ -103,6 +136,12 @@ export interface MinistryEvent {
   details: string[];
   photo: PhotoName;
   featured: boolean;
+  /** Seats including guests; null = no limit. */
+  capacity: number | null;
+  published: boolean;
+  /** People coming (guests included). Public pages get this, never the list. */
+  going: number;
+  /** Admin only. */
   rsvps: Rsvp[];
 }
 
@@ -117,9 +156,8 @@ export type Crop = "arch" | "pill" | "circle" | "card";
 
 export interface GalleryItem {
   id: string;
+  /** A media library slug: one of the seeded photos, or an uploaded one. */
   photo: PhotoName;
-  /** An uploaded picture (data URL). Replaces `photo` when present. */
-  src?: string;
   caption: string;
   album: string;
   crop: Crop;
@@ -138,6 +176,7 @@ export interface Prayer {
   prayed: number;
   status: PrayerStatus;
   sample: boolean;
+  anonymous: boolean;
 }
 
 export interface Word {
@@ -149,6 +188,8 @@ export interface Word {
   reference: string;
   /** Monday of the week it is scheduled for (YYYY-MM-DD), or "" when unscheduled. */
   week: string;
+  /** Media slug of the pronunciation recording, or "" until one is uploaded. */
+  audio: string;
 }
 
 export interface Testimony {
@@ -159,6 +200,8 @@ export interface Testimony {
   transcript: string;
   seconds: number;
   photo: PhotoName;
+  /** Media slug of the recording, or "" until one is uploaded. */
+  audio: string;
   consent: boolean;
   published: boolean;
 }
@@ -170,6 +213,8 @@ export interface Leader {
   name: string;
   bio: string;
   term: string;
+  termStart: string;
+  termEnd: string;
 }
 
 export interface GiftTier {
@@ -180,10 +225,13 @@ export interface GiftTier {
 export interface Donation {
   id: string;
   name: string;
+  email: string;
   amount: number;
   fund: string;
   frequency: "Monthly" | "One time";
+  status: "pending" | "succeeded" | "failed" | "refunded";
   at: string;
+  demo: boolean;
 }
 
 export interface Giving {
@@ -196,9 +244,27 @@ export interface Giving {
 export interface Member {
   id: string;
   name: string;
+  email: string;
+  phone: string;
   region: string;
   joined: string;
+  status: "active" | "inactive" | "suspended";
+  ministryRoles: string[];
+  /** This month's $20 contribution is recorded as paid. */
   paid: boolean;
+  /** How it was paid, when it was: stripe, cash, bank_transfer or manual. */
+  paidBy: string;
+  /** A monthly Stripe subscription pays it automatically. */
+  autopay: boolean;
+  demo: boolean;
+}
+
+export interface WelfareNote {
+  id: string;
+  memberId: string;
+  note: string;
+  author: string;
+  at: string;
 }
 
 export type ApplicationStage = "New" | "Committee review" | "Approved" | "Declined";
@@ -206,9 +272,17 @@ export type ApplicationStage = "New" | "Committee review" | "Approved" | "Declin
 export interface Application {
   id: string;
   name: string;
+  email: string;
+  phone: string;
+  region: string;
+  letter: string;
+  ministries: string[];
   stage: ApplicationStage;
   /** Days since the request arrived. The constitution allows 30 days to answer. */
   daysWaiting: number;
+  /** ISO date by which the committee must answer (received + 30 days). */
+  dueBy: string;
+  receivedAt: string;
 }
 
 export interface Assembly {
@@ -217,6 +291,11 @@ export interface Assembly {
   kind: "Ordinary" | "Emergency";
   date: string | null;
   agenda: string;
+  invitationsSentAt: string | null;
+  invitationsCount: number;
+  /** Media slug of the minutes (private document), or "". */
+  minutes: string;
+  attendance: number | null;
 }
 
 export interface Message {
@@ -227,20 +306,22 @@ export interface Message {
   subject: string;
   text: string;
   at: string;
-  status: "New" | "Replied";
+  status: "New" | "Replied" | "Archived";
 }
 
 export interface Subscriber {
   id: string;
   email: string;
   at: string;
+  confirmed: boolean;
 }
 
 export interface TeamUser {
   id: string;
   name: string;
-  role: string;
-  access: string;
+  email: string;
+  roles: string[];
+  disabled: boolean;
 }
 
 /** Everything the public site shows and the admin edits. One key = one future table. */
@@ -264,6 +345,12 @@ export interface Content {
   messages: Message[];
   subscribers: Subscriber[];
   team: TeamUser[];
+  welfare: WelfareNote[];
+  /** The media library, by slug. */
+  media: Record<string, MediaInfo>;
   /** Kinyarwanda written in the admin, keyed by the English text. */
   translations: Record<string, string>;
 }
+
+/** The keys an admin can change through the generic save. */
+export type ContentKey = keyof Content;

@@ -112,4 +112,5 @@ export const prayers: Prayer[] = samples.map(([name, category, at, prayed, statu
   prayed,
   status,
   sample: true,
+  anonymous: name === "Anonymous",
 }));

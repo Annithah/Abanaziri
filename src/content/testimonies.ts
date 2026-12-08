@@ -2,6 +2,7 @@ import type { Testimony } from "./types";
 
 const common = {
   transcript: "[TRANSCRIPT TO COME: recorded with the speaker's consent]",
+  audio: "",
   consent: false,
   published: true,
 };
