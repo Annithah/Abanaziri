@@ -384,6 +384,7 @@ const handlers: Partial<Record<ContentKey, Handler>> = {
         termLabel: l.term,
         termStart: l.termStart || null,
         termEnd: l.termEnd || null,
+        photo: l.photo || null,
       };
       await db
         .insert(t.leadership)

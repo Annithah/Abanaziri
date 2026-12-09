@@ -13,6 +13,7 @@ export const leaders: Leader[] = [
     term,
     termStart: "",
     termEnd: "",
+    photo: "leader-blue-suit",
   },
   {
     id: "deputy",

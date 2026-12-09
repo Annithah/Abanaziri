@@ -215,6 +215,8 @@ export interface Leader {
   term: string;
   termStart: string;
   termEnd: string;
+  /** Media library slug of their portrait; empty shows the ministry mark. */
+  photo?: string;
 }
 
 export interface GiftTier {

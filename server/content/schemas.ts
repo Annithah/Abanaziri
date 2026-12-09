@@ -197,6 +197,7 @@ export const leaderSchema = z.object({
   term: short,
   termStart: dateOrEmpty.default(""),
   termEnd: dateOrEmpty.default(""),
+  photo: short.default(""),
 });
 
 export const givingSchema = z.object({

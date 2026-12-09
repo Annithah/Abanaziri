@@ -101,7 +101,11 @@ export async function seed(db: Db, opts: { quiet?: boolean } = {}) {
         altEn: p.alt,
         credit: p.by,
         sourceUrl: p.page,
-        licence: p.page.includes("pexels.com") ? "Pexels Licence" : "Unsplash Licence",
+        licence: !p.page
+          ? "Abanaziri Ministry"
+          : p.page.includes("pexels.com")
+            ? "Pexels Licence"
+            : "Unsplash Licence",
         showsMinors: SHOWS_MINORS.has(slug),
         childConsent: SHOWS_MINORS.has(slug),
       })),
@@ -247,10 +251,18 @@ export async function seed(db: Db, opts: { quiet?: boolean } = {}) {
         name: l.name,
         bio: l.bio,
         termLabel: l.term,
+        photo: l.photo || null,
         position,
       })),
     )
     .onConflictDoNothing();
+  // Databases seeded before leaders had photos: give them their portrait, never overwrite one.
+  for (const l of leaders.filter((x) => x.photo)) {
+    await db
+      .update(t.leadership)
+      .set({ photo: l.photo })
+      .where(sql`${t.leadership.id} = ${l.id} and ${t.leadership.photo} is null`);
+  }
   await db
     .insert(t.assemblies)
     .values(

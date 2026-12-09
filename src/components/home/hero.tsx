@@ -69,11 +69,8 @@ export function HomeHero() {
         <Rosette className="text-gold absolute top-1/2 -right-52 -z-10 w-[26rem] -translate-y-1/2 opacity-[.18] md:-right-72 md:w-[40rem]" />
 
         <div className="mx-auto w-full max-w-[1264px] px-5 pt-28 pb-24 md:px-8 md:pb-9">
-          <p className="glass animate-rise inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[.9375rem]">
-            <span className="bg-gold size-2 rounded-full" aria-hidden /> {home.eyebrow}
-          </p>
           <h1
-            className="animate-rise font-display mt-5 text-[clamp(2.75rem,1.6rem+4.4vw,4.75rem)] leading-[1.04] tracking-tight 3xl:text-[6.5rem]"
+            className="animate-rise font-display text-[clamp(2.75rem,1.6rem+4.4vw,4.75rem)] leading-[1.04] tracking-tight 3xl:text-[6.5rem]"
             style={{ "--d": "90ms" }}
           >
             {home.titleTop}

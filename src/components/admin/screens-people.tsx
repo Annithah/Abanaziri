@@ -355,6 +355,7 @@ export function Leadership() {
         { key: "roleRw", label: "Role in Kinyarwanda" },
         { key: "bio", label: "One line about them", type: "area" },
         { key: "term", label: "Two-year term" },
+        { key: "photo", label: "Portrait", type: "photo", optional: true },
       ]}
     />
   );

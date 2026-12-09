@@ -40,19 +40,21 @@ function Legal() {
           shown are not connected with Abanaziri Ministry.
         </p>
         <ul className="mt-6 gap-8 text-[.9375rem] sm:columns-2">
-          {Object.values(photoSources).map((p) => (
-            <li key={p.page} className="break-inside-avoid py-1.5">
-              <a
-                href={p.page}
-                target="_blank"
-                rel="noreferrer"
-                className="underline-offset-4 hover:underline"
-              >
-                {p.alt}
-              </a>{" "}
-              <span className="text-muted-foreground">{p.by}</span>
-            </li>
-          ))}
+          {Object.values(photoSources)
+            .filter((p) => p.page)
+            .map((p) => (
+              <li key={p.page} className="break-inside-avoid py-1.5">
+                <a
+                  href={p.page}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline-offset-4 hover:underline"
+                >
+                  {p.alt}
+                </a>{" "}
+                <span className="text-muted-foreground">{p.by}</span>
+              </li>
+            ))}
         </ul>
       </section>
     </div>

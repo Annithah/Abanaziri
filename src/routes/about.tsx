@@ -317,14 +317,23 @@ function About() {
             {content.leaders.map((l, i) => (
               <li key={l.id}>
                 <Reveal delay={(i % 3) * 90}>
-                  <div
-                    className={cn(
-                      "arch grid aspect-[4/5] place-items-center",
-                      i % 2 ? "bg-teal text-ivory" : "bg-deep text-gold",
-                    )}
-                  >
-                    <Mark className="h-2/5 opacity-80" />
-                  </div>
+                  {l.photo ? (
+                    <Photo
+                      name={l.photo}
+                      className="arch aspect-[4/5]"
+                      position="50% 20%"
+                      sizes="(min-width: 768px) 33vw, 50vw"
+                    />
+                  ) : (
+                    <div
+                      className={cn(
+                        "arch grid aspect-[4/5] place-items-center",
+                        i % 2 ? "bg-teal text-ivory" : "bg-deep text-gold",
+                      )}
+                    >
+                      <Mark className="h-2/5 opacity-80" />
+                    </div>
+                  )}
                   <h3 className="mt-5 text-xl leading-6 font-semibold">
                     <Fact>{l.name}</Fact>
                   </h3>

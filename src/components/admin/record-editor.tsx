@@ -13,6 +13,8 @@ export interface FieldDef<T> {
   label: string;
   type?: "text" | "area" | "lines" | "select" | "photo" | "toggle" | "date" | "stats";
   options?: readonly string[];
+  /** A photo field that may be left empty. */
+  optional?: boolean;
   /** Shown on the RW tab: the Kinyarwanda version of this text. */
   translate?: boolean;
 }
@@ -129,6 +131,7 @@ function FieldInput<T>({
                 onChange={(e) => onChange(e.target.value)}
                 className={inputClass}
               >
+                {field.optional && <option value="">No photo</option>}
                 {Object.values(content.media)
                   .filter((m) => m.kind === "image")
                   .map((m) => (

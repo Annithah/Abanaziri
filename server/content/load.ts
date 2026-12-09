@@ -431,6 +431,7 @@ export async function loadContent(
       term: l.termLabel,
       termStart: l.termStart ?? "",
       termEnd: l.termEnd ?? "",
+      photo: l.photo ?? "",
     })),
     giving: {
       tiers: settings.givingTiers,

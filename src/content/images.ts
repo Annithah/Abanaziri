@@ -654,6 +654,31 @@ export const photoSources = {
     by: "Dr Josiah Sarpong",
     page: "https://unsplash.com/photos/group-of-people-sitting-on-black-bench-aWZmwUjrjPs",
   },
+  // The ministry's own photos. No page: they are not stock and are left out of the credits.
+  "leader-blue-suit": {
+    section: "leadership",
+    width: 1200,
+    height: 1600,
+    alt: "Portrait of a ministry leader in a blue suit, smiling",
+    by: "Abanaziri Ministry",
+    page: "",
+  },
+  "leader-brown-suit": {
+    section: "leadership",
+    width: 1200,
+    height: 1600,
+    alt: "Full-length portrait of a ministry leader in a brown suit",
+    by: "Abanaziri Ministry",
+    page: "",
+  },
+  "leader-couple": {
+    section: "leadership",
+    width: 1200,
+    height: 1600,
+    alt: "A ministry leader and his wife standing together",
+    by: "Abanaziri Ministry",
+    page: "",
+  },
 } satisfies Record<string, PhotoSource>;
 
 export type SeedPhotoName = keyof typeof photoSources;

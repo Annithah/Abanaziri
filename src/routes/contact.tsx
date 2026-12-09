@@ -94,9 +94,9 @@ function Contact() {
       <section className="bg-tint relative isolate overflow-hidden">
         <div className="grid md:grid-cols-[.8fr_1fr] lg:grid-cols-[1fr_1.1fr]">
           <Photo
-            name="smiling-volunteer"
+            name="leader-couple"
             className="min-h-80"
-            position="50% 20%"
+            position="50% 25%"
             sizes="(min-width: 768px) 48vw, 100vw"
           />
           <div className="max-w-[43rem] px-5 py-14 md:px-8 lg:px-14 lg:py-20">
